@@ -51,6 +51,7 @@ fun ChatUserSheet(
     val standardPurple = palette.accentPurple
     val standardRed = colorScheme.error
     val standardGrey = colorScheme.onSurfaceVariant
+    val standardGreen = colorScheme.primary
     val spamShieldEnabled by viewModel.spamShieldEnabled.collectAsState()
     val userActions = MessageUserActions(viewModel, targetNickname, selectedMessage)
     
@@ -117,35 +118,6 @@ fun ChatUserSheet(
                             )
                         }
 
-                        // Slap action
-                        item {
-                            UserActionRow(
-                                title = stringResource(R.string.action_slap_title, targetNickname),
-                                subtitle = stringResource(R.string.action_slap_subtitle),
-                                titleColor = standardBlue,
-                                onClick = {
-                                    // Send slap command
-                                    viewModel.sendMessage("/slap $targetNickname")
-                                    onDismiss()
-                                }
-                            )
-                        }
-                        
-                        // Hug action  
-                        item {
-                            UserActionRow(
-                                title = stringResource(R.string.action_hug_title, targetNickname),
-                                subtitle = stringResource(R.string.action_hug_subtitle),
-                                titleColor = standardGreen,
-                                onClick = {
-                                    // Send hug command
-                                    viewModel.sendMessage("/hug $targetNickname")
-                                    onDismiss()
-                                }
-                            )
-                        }
-                        
-                        
                         // Spam shield actions: judgement in both directions, sender level, not a whitelist
                         if (spamShieldEnabled && selectedMessage != null) {
                             item {
