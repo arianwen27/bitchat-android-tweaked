@@ -4751,12 +4751,188 @@
             <sha256 value="bf97e74c73bc3d535bc059ed3e1eb25053d75d598f62b4e10b6faecc87df2cb3"/>
          </artifact>
       </component>
+      <component group="org.apache.groovy" name="groovy" version="4.0.33">
+         <artifact name="groovy-4.0.33.module">
+            <sha256 value="b51f0a5b8ecfba534d47612a49aa51b279ecdac72e7f790a8ed3130070d80dc5"/>
+         </artifact>
+         <artifact name="groovy-4.0.33.pom">
+            <sha256 value="4a077cc859cb0fabab55f8637e77889fe03b2489692c9d1da253e43715c28cf8"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-ant" version="4.0.32">
+         <artifact name="groovy-ant-4.0.32.module">
+            <sha256 value="e28d712ddaf29ca55f42a18d63cb593aedf21f94ca1afaba7ab5d996ad04ae49"/>
+         </artifact>
+         <artifact name="groovy-ant-4.0.32.pom">
+            <sha256 value="e20db7cc2b56693d58f7a901aa92bfe3e811e4951cbb3f502e6812485b1bc4da"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-ant" version="4.0.33">
+         <artifact name="groovy-ant-4.0.33.module">
+            <sha256 value="c498aa114fb510a7f6841c94f973fb16d4580357c170ab978fd5ae2a8e4fb57a"/>
+         </artifact>
+         <artifact name="groovy-ant-4.0.33.pom">
+            <sha256 value="e64319f32699287e1d39c1f8da358a6a7740c8a8dc5516a7c43d606b0fa16298"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-astbuilder" version="4.0.32">
+         <artifact name="groovy-astbuilder-4.0.32.module">
+            <sha256 value="cbd2542682b41eba98fef6eab1408563eb011554e9de38b170112d7c2025c1b8"/>
+         </artifact>
+         <artifact name="groovy-astbuilder-4.0.32.pom">
+            <sha256 value="421b912106e12d9905169b043135dde6add02dff7c45b3928bd5ce9e267a722e"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-astbuilder" version="4.0.33">
+         <artifact name="groovy-astbuilder-4.0.33.module">
+            <sha256 value="655c1b59499c7e590dbc3d643a9485f2d512e34145f1735fd477bcb03e3ced73"/>
+         </artifact>
+         <artifact name="groovy-astbuilder-4.0.33.pom">
+            <sha256 value="fe25b6081390bbb9cf32fc9cf5b373fa391cb3854bfdedcde81a238ea88ad68c"/>
+         </artifact>
+      </component>
       <component group="org.apache.groovy" name="groovy-bom" version="4.0.32">
          <artifact name="groovy-bom-4.0.32.module">
             <sha256 value="d3c40b2cd918c1276fe234094d4512317261a5f0bfc80f679e43c761a004e01e"/>
          </artifact>
          <artifact name="groovy-bom-4.0.32.pom">
             <sha256 value="e6319c38623f7ffa8c0b231afe14bd3786618ecdb1dc7c10f900f5d7106f85fe"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-bom" version="4.0.33">
+         <artifact name="groovy-bom-4.0.33.module">
+            <sha256 value="a87e4410ce69764f53e10ff399ba4ed8875bc59845b766181e9c82e9ddfc5f75"/>
+         </artifact>
+         <artifact name="groovy-bom-4.0.33.pom">
+            <sha256 value="c30cc3b9184251be043e8b98ec9f6f17c39b0925183e91c7856ea82b18d9f5ce"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-datetime" version="4.0.32">
+         <artifact name="groovy-datetime-4.0.32.module">
+            <sha256 value="4eadcb6948912a15dc46e41229b9d86a1ef807233bca5f28864733cd0f5fc28e"/>
+         </artifact>
+         <artifact name="groovy-datetime-4.0.32.pom">
+            <sha256 value="7b6eab3af434466e1f85a6fbadbff4e4ea41de91c93ef576f98fe280d5f095da"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-datetime" version="4.0.33">
+         <artifact name="groovy-datetime-4.0.33.module">
+            <sha256 value="97199c00ad134459c8c3c5244f16f0d9e3f08d61a8b2a7b1ad66e827f027d10e"/>
+         </artifact>
+         <artifact name="groovy-datetime-4.0.33.pom">
+            <sha256 value="691f2eb07b9a60f69926644902103fb2b4ae6370a4154eb4aac765d073fc9e1d"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-dateutil" version="4.0.32">
+         <artifact name="groovy-dateutil-4.0.32.module">
+            <sha256 value="002bc62612cb8338b36c95253e0b4d2d0113a3204faed16d628123874d230d05"/>
+         </artifact>
+         <artifact name="groovy-dateutil-4.0.32.pom">
+            <sha256 value="8dc64d3081f99cbb0580e322e043f8b28cc0c8a66fb61b5124ea6edd7a679cdd"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-dateutil" version="4.0.33">
+         <artifact name="groovy-dateutil-4.0.33.module">
+            <sha256 value="b7848a9cf1159b796c11097d380a9f1cb3c2c60fdb9feb560dc88c5bb5b441bd"/>
+         </artifact>
+         <artifact name="groovy-dateutil-4.0.33.pom">
+            <sha256 value="c7bab371bf9f8666d6c738bcf268671b45ebc305160d2d170520110527ee106b"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-docgenerator" version="4.0.32">
+         <artifact name="groovy-docgenerator-4.0.32.module">
+            <sha256 value="038020c9b18cb4bafe8932591b9b23dd30aef57631bb4fe4d038bd63156c8268"/>
+         </artifact>
+         <artifact name="groovy-docgenerator-4.0.32.pom">
+            <sha256 value="912b3ffc5b7090ed0ade91a040540c8cad493027bc732e1721dbc352c5a8be8c"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-docgenerator" version="4.0.33">
+         <artifact name="groovy-docgenerator-4.0.33.module">
+            <sha256 value="594227fa51d93092f70be2d17ac90c1358960131a7ccd9e9c589b82bca3b640f"/>
+         </artifact>
+         <artifact name="groovy-docgenerator-4.0.33.pom">
+            <sha256 value="cfd1d47f567d2d8c1047c9fa69e5ac873d25c57088767204c5a7cb888d95104e"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-groovydoc" version="4.0.32">
+         <artifact name="groovy-groovydoc-4.0.32.module">
+            <sha256 value="34028862aee0c613a6621dd76fc772948173350998b4985ad7f7691573c817f6"/>
+         </artifact>
+         <artifact name="groovy-groovydoc-4.0.32.pom">
+            <sha256 value="9b10707470234842e189ea61a924495f4a95930d7ecaa9ef6f8d11b32adc98ae"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-groovydoc" version="4.0.33">
+         <artifact name="groovy-groovydoc-4.0.33.module">
+            <sha256 value="70cf9d616c4757ebbe206e1db77e4f2225b9e238e9d79634a62ddc2cc45f706c"/>
+         </artifact>
+         <artifact name="groovy-groovydoc-4.0.33.pom">
+            <sha256 value="de5bec405a6a258dc48820cd136bd2d2920142a6bc620921a05271157be62945"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-json" version="4.0.32">
+         <artifact name="groovy-json-4.0.32.module">
+            <sha256 value="27a550ad351c2889ae6e62a8351db1c38f3275a10f21210fd0088e5f9484b4b1"/>
+         </artifact>
+         <artifact name="groovy-json-4.0.32.pom">
+            <sha256 value="bd69082af14a61447a50727f57f61d9cfef00d0107f127bcd04a87285a19bfc3"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-json" version="4.0.33">
+         <artifact name="groovy-json-4.0.33.module">
+            <sha256 value="591dc453651b086a4301984b64c18679b5f8fb70fc6dd4f2ab25263d4119dfb4"/>
+         </artifact>
+         <artifact name="groovy-json-4.0.33.pom">
+            <sha256 value="d92a8fa210f6fb7777a1f0f123fe96f268a7d25d000666f1884d3520535b2900"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-nio" version="4.0.32">
+         <artifact name="groovy-nio-4.0.32.module">
+            <sha256 value="cfaf468115fdc69a77811a866bd6f4ad5f484495ccb8eede3a45b20e351bf0af"/>
+         </artifact>
+         <artifact name="groovy-nio-4.0.32.pom">
+            <sha256 value="91442f485022ede60f587e31df56ffa510440655f0ec0fba6b16e2e72c4819fb"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-nio" version="4.0.33">
+         <artifact name="groovy-nio-4.0.33.module">
+            <sha256 value="0a3d28bb3c364d2dd83e78127100facd2de4a7be491f8f64a58f7852be29d716"/>
+         </artifact>
+         <artifact name="groovy-nio-4.0.33.pom">
+            <sha256 value="044bfe5a61dce53a32031c1ee373efac9648c3eb27272a64f2c05e0eed4d1ec5"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-templates" version="4.0.32">
+         <artifact name="groovy-templates-4.0.32.module">
+            <sha256 value="d5de06eaa56c56b0ea45d5230f5ad31f728fe4cc2e9564ba14573d2ea3aa5c88"/>
+         </artifact>
+         <artifact name="groovy-templates-4.0.32.pom">
+            <sha256 value="0dfec29148d8097c94918fc49b45a12cccd8884a88739886779f245c98738494"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-templates" version="4.0.33">
+         <artifact name="groovy-templates-4.0.33.module">
+            <sha256 value="8eae833715e00c5d56aafa0d3bb6dd7efcbb6245cd3e9ea5f6776de4c6e9eef1"/>
+         </artifact>
+         <artifact name="groovy-templates-4.0.33.pom">
+            <sha256 value="5819f6df4c0536bcd76d28aeb044e570e68aff3e2546118c6715a615460e92bf"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-xml" version="4.0.32">
+         <artifact name="groovy-xml-4.0.32.module">
+            <sha256 value="fdd9f774c4efbff8530dc4e5efd9502d5035a96116ae0c9eef88426dab45db3d"/>
+         </artifact>
+         <artifact name="groovy-xml-4.0.32.pom">
+            <sha256 value="105311f1de4dcec65068f5040eb1e02b94a4c8939c02c7870bfce5653bae1070"/>
+         </artifact>
+      </component>
+      <component group="org.apache.groovy" name="groovy-xml" version="4.0.33">
+         <artifact name="groovy-xml-4.0.33.module">
+            <sha256 value="bd326e05cf9e63da4e509eeb03689889be869605eb4ac5459970adef5ba32202"/>
+         </artifact>
+         <artifact name="groovy-xml-4.0.33.pom">
+            <sha256 value="01eb2e96423efa4725424036b578ddf95647979438f3a92a017f2ed176ce5abd"/>
          </artifact>
       </component>
       <component group="org.apache.httpcomponents" name="httpclient" version="4.5.14">
