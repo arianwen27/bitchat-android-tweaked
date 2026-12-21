@@ -761,6 +761,8 @@
   <string name="place_feed_settings_neighbors_desc">Include surrounding areas</string>
   <string name="about_hide_teleported">Hide teleported markers</string>
   <string name="about_hide_teleported_desc">Messages to a place you are not in are normally tagged so others can see you are not from there. This covers Place Feed posts and geochat messages. With this on, your messages go out without that tag, and the app stops showing the teleported label.</string>
+  <string name="about_ephemeral_identity">Ephemeral identity</string>
+  <string name="about_ephemeral_identity_desc">When on, fully closing and reopening the app starts fresh: a new set of keys is generated and contacts, message history, and groups are cleared, while your settings are kept. Takes effect the next time the app is fully closed and reopened.</string>
   <string name="place_feed_settings_default_sort">Default sort</string>
   <string name="place_feed_settings_default_filter">Default filter</string>
   <string name="place_feed_settings_media">Privacy</string>

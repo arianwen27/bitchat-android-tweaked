@@ -23,6 +23,7 @@ object SandboxWipe {
     fun wipe(
         context: Context,
         keepList: KeepList = KeepList,
+        extraKeptPreferenceFiles: Set<String> = emptySet(),
         wipeKeystore: () -> Boolean = ::wipeAndroidKeyStore
     ): WipeResult {
         val appContext = context.applicationContext ?: context
@@ -32,7 +33,7 @@ object SandboxWipe {
         val sharedPrefsDir = File(appContext.applicationInfo.dataDir, "shared_prefs")
         if (sharedPrefsDir.isDirectory) {
             sharedPrefsDir.listFiles().orEmpty().forEach { file ->
-                if (!keepList.isKeptPreferenceFile(file.name)) {
+                if (!isPreferenceKept(file.name, keepList, extraKeptPreferenceFiles)) {
                     val base = file.name.removeSuffix(".xml")
                     runCatching {
                         appContext.getSharedPreferences(base, Context.MODE_PRIVATE)
@@ -102,6 +103,7 @@ object SandboxWipe {
             extFiles = extFiles,
             extCache = extCache,
             keepList = keepList,
+            extraKeptPreferenceFiles = extraKeptPreferenceFiles,
             leftovers = leftovers
         )
 
@@ -110,6 +112,16 @@ object SandboxWipe {
             leftoverPaths = leftovers.toList(),
             keystoreCleared = keystoreCleared
         )
+    }
+
+    /** True when [fileName] survives the wipe: on [KeepList] or in the extra keep set. */
+    private fun isPreferenceKept(
+        fileName: String,
+        keepList: KeepList,
+        extraKeptPreferenceFiles: Set<String>
+    ): Boolean {
+        val base = fileName.removeSuffix(".xml.bak").removeSuffix(".xml")
+        return keepList.isKeptPreferenceFile(fileName) || base in extraKeptPreferenceFiles
     }
 
     private fun wipeDirectory(
@@ -144,11 +156,12 @@ object SandboxWipe {
         extFiles: File?,
         extCache: File?,
         keepList: KeepList,
+        extraKeptPreferenceFiles: Set<String>,
         leftovers: MutableCollection<String>
     ) {
         if (sharedPrefsDir.isDirectory) {
             sharedPrefsDir.listFiles().orEmpty().forEach { file ->
-                if (!keepList.isKeptPreferenceFile(file.name)) {
+                if (!isPreferenceKept(file.name, keepList, extraKeptPreferenceFiles)) {
                     leftovers.add("shared_prefs/${file.name}")
                 }
             }

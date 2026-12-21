@@ -9,6 +9,7 @@ import com.bitchat.android.mesh.PowerManager
 import com.bitchat.android.net.ArtiTorManager
 import com.bitchat.android.net.TorAppBackground
 import com.bitchat.android.nostr.RelayDirectory
+import com.bitchat.android.panic.EphemeralIdentityWipe
 import com.bitchat.android.panic.PanicCleanup
 import com.bitchat.android.panic.PanicOutcome
 import com.bitchat.android.panic.StartupWipe
@@ -37,6 +38,9 @@ class BitchatApplication : Application() {
         // Must execute BEFORE super.onCreate() / Hilt injection / Tor / Nostr / SQLite / FGS.
         // Skipped in the lightweight `:restart` helper process, which only hosts ProcessRestartActivity.
         val pendingWipe = if (restartHelper) null else StartupWipe.finishPendingWipe(this)
+        if (!restartHelper && !StartupWipe.isIncompleteOnLaunch) {
+            EphemeralIdentityWipe.wipeIfEnabled(this)
+        }
         super.onCreate()
 
         if (restartHelper) {

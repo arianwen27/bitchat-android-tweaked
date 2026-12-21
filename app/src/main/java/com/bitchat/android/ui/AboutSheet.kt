@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.KeyOff
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.Mic
@@ -81,6 +82,7 @@ import com.bitchat.android.net.TorPreferenceManager
 import com.bitchat.android.nostr.NostrProofOfWork
 import com.bitchat.android.nostr.PoWPreferenceManager
 import com.bitchat.android.nostr.placefeed.PlaceFeedPreferences
+import com.bitchat.android.panic.EphemeralIdentityPreferences
 import com.bitchat.android.spam.SpamFilterPreferences
 import com.bitchat.android.ui.theme.BitchatMotion
 import com.bitchat.android.ui.theme.LocalBitchatPalette
@@ -697,6 +699,28 @@ fun AboutSheet(
                                         subtitle = stringResource(R.string.about_hide_teleported_desc),
                                         checked = hideTeleported,
                                         onCheckedChange = { PlaceFeedPreferences.setHideTeleported(it) }
+                                    )
+
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(start = 54.dp),
+                                        thickness = 1.dp,
+                                        color = colorScheme.outlineVariant
+                                    )
+
+                                    // Ephemeral identity regenerates keys on every cold start; it
+                                    // belongs with the other privacy settings above.
+                                    var ephemeralIdentityEnabled by remember {
+                                        mutableStateOf(EphemeralIdentityPreferences.isEnabled(context))
+                                    }
+                                    SettingsToggleRow(
+                                        icon = Icons.Filled.KeyOff,
+                                        title = stringResource(R.string.about_ephemeral_identity),
+                                        subtitle = stringResource(R.string.about_ephemeral_identity_desc),
+                                        checked = ephemeralIdentityEnabled,
+                                        onCheckedChange = { enabled ->
+                                            ephemeralIdentityEnabled = enabled
+                                            EphemeralIdentityPreferences.setEnabled(context, enabled)
+                                        }
                                     )
 
                                     HorizontalDivider(
