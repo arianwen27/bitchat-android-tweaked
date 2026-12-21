@@ -190,8 +190,9 @@ still shown.
   lives 2 minutes, never longer than the share, but at least the 60 seconds receivers
   accept, so it disappears soon after sharing ends. Sharing runs in the group runtime
   rather than the screen, so it goes on with the radar closed. With the screen off it
-  relies on the mesh foreground service, which holds the location service type when
-  the permission is granted; Android asks for no background location permission. A
+  relies on the foreground service, which holds the location service type while a share
+  is active—even when background BLE mesh is disabled or Bluetooth permission is denied;
+  Android asks for no background location permission. A
   share ends at its time, when the user stops, on leaving or removal from the group,
   on a panic wipe and when the app process ends.
 - **Consent.** Sending needs the location permission, device location and the per-group
@@ -209,6 +210,9 @@ still shown.
   While sharing, it carries our latest fix (at most 2 minutes old) as a pin that, like
   a live one, does not outlive the share.
   *Need help* and *SOS* are confirmed before they are sent.
+  Incoming check-ins post a dedicated Crew Check-in notification that opens the group's
+  Crew Radar; urgent check-ins (*Need help* and *SOS*) alert at maximum priority on the
+  Crew Check-ins channel and are not silenced by soft conversation mute.
 - **Delivery.** Anything with coordinates is sent once and is never written to the
   outbox or retried: a late location is wrong, and a stored one outlives its purpose.
   Live pins go out on the mesh every time and to each member's relay at most every 30
@@ -265,6 +269,24 @@ still shown.
   message only if it is a broadcast, dated at most 2 minutes ahead and 6 hours back, and
   carries a well-formed envelope with more than 16 bytes of ciphertext.
 
+## Voice
+
+- **Live.** A hold on the composer's microphone or in the
+  [walkie-talkie](WALKIE_TALKIE.md) streams to each member in range over their own Noise
+  session. Packets name the group, and both ends check membership against their own copy
+  of it ([Live voice v1](LIVE_VOICE_V1.md#private-group)). Opening a group starts sessions
+  with the members in range.
+- **Voice note.** The finished recording is encrypted, uploaded to a public server and
+  announced to the group in an ordinary group message that holds the key
+  ([Remote media v1](REMOTE_MEDIA_V1.md)). It therefore needs internet, also when members
+  are nearby. Without it, a note that was streamed live counts as sent and any other fails.
+- **Receiving.** A member who heard the note live sees one message, not two. Otherwise it
+  loads without a tap only from members who are favorites or verified, because a download
+  shows the server this device's address. Being in a group together is not enough, which is
+  stricter than iOS.
+- **Leaving.** Someone removed during a hold hears no more of it. Audio recorded for a
+  group we have left meanwhile is deleted and sent to nobody.
+
 ## Limits
 
 | What | Limit |
@@ -292,7 +314,7 @@ opened, and discards all queued work. Android has no Stealth mode yet.
 
 - Crew invite links (`bitchat://crew`), Crew Mode on Wear OS, ultra-wideband ranging,
   and Stealth mode, which on iOS turns Crew Mode pins off.
-- Photos, files, voice notes and live voice in groups.
+- Photos and files in groups.
 - Wear OS does not take part in groups and does not advertise them. Watches still
   relay group messages.
 
@@ -305,6 +327,8 @@ supports groups. Invites are offered only to people with that bit.
   verified, forged and malformed input.
 - `GroupCoordinatorTest`: several simulated phones with mesh links and relays.
 - `GroupStoreTest`: storage, limits and wipe.
+- `GroupVoiceTest` and `GroupLiveVoiceTest`: who may speak into a group and who hears it,
+  that other frames are dropped, and that a finalized note replaces its live row.
 - `CrewModeProtocolTest`: Crew Mode wire format, pins and check-ins sealed by iOS,
   and stripped, forged, moved and malformed telemetry.
 - `CrewRadarStoreTest` and `CrewModeDeliveryTest`: expiry, merging, clearing, and
