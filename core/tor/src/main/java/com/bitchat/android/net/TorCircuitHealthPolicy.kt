@@ -43,6 +43,15 @@ internal class TorCircuitHealthPolicy(
             "Failed to connect through Tor",
             "Failed to obtain exit circuit"
         )
+
+        // The Ok branch of the same client.connect() call whose Err branch logs the
+        // failures above (tools/arti-build/src/lib.rs). Connections that keep getting
+        // established are wire progress: they clear the failure tally, so a session
+        // that is demonstrably working is never downgraded into a restart loop by the
+        // attempts around it.
+        val SUCCESS_MARKERS = listOf(
+            "Tor connection established"
+        )
     }
 
     private var failureCount = 0
@@ -50,6 +59,9 @@ internal class TorCircuitHealthPolicy(
 
     fun isCircuitFailure(line: String): Boolean =
         FAILURE_MARKERS.any { line.contains(it, ignoreCase = true) }
+
+    fun isCircuitSuccess(line: String): Boolean =
+        SUCCESS_MARKERS.any { line.contains(it, ignoreCase = true) }
 
     /**
      * Records one circuit failure at [nowMs] and reports whether the session has now failed for

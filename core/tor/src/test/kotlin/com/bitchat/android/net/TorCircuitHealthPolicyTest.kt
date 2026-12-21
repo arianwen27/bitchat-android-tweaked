@@ -1,5 +1,6 @@
 package com.bitchat.android.net
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,6 +18,11 @@ class TorCircuitHealthPolicyTest {
     private val socksError =
         "Arti: ERROR: SOCKS connection error: tor: error connecting to Tor: " +
             "Failed to obtain exit circuit for ports [scrubbed]"
+
+    // The Ok branch of the same client.connect() call whose Err branch logs the failures
+    // above (tools/arti-build/src/lib.rs): "Tor connection established to {host}:{port}".
+    private val connectionEstablished =
+        "Arti: Tor connection established to relay.example:443"
 
     @Test
     fun `recognises the failures arti actually logs`() {
@@ -145,5 +151,37 @@ class TorCircuitHealthPolicyTest {
         assertFalse(clockedPolicy.onCircuitFailure())
         nowMs += TorCircuitHealthPolicy.CIRCUIT_FAILURE_MIN_SPAN_MS
         assertTrue(clockedPolicy.onCircuitFailure())
+    }
+
+    @Test
+    fun `recognises the successes arti actually logs`() {
+        assertTrue(policy.isCircuitSuccess(connectionEstablished))
+        assertFalse(policy.isCircuitSuccess(obtainExitCircuit))
+        assertFalse(policy.isCircuitSuccess("Sufficiently bootstrapped; system SOCKS now functional"))
+        assertFalse(policy.isCircuitSuccess("Arti: SOCKS connection closed for relay.example:443"))
+    }
+
+    @Test
+    fun `successes interleaved with failures keep a flaky session connected`() {
+        // The pattern from the disconnect report: circuits fail every so often, but other
+        // connects succeed in between. Counting failures while ignoring successes downgraded
+        // a session that was demonstrably working and sent it into a restart loop.
+        var t = 500_000L
+        repeat(6) {
+            assertFalse(policy.onCircuitFailure(t))
+            policy.reset() // the manager clears the tally on a successful connect
+            t += 8_000L
+        }
+
+        // A real outage at the same cadence, with no successes, must still downgrade.
+        var downgrades = 0
+        repeat(4) {
+            if (policy.onCircuitFailure(t)) {
+                downgrades++
+                policy.reset()
+            }
+            t += 8_000L
+        }
+        assertEquals("a sustained outage must downgrade", 1, downgrades)
     }
 }

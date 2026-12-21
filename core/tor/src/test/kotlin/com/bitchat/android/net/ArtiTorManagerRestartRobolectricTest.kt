@@ -2,11 +2,13 @@ package com.bitchat.android.net
 
 import android.app.Application
 import info.guardianproject.arti.ArtiException
+import info.guardianproject.arti.ArtiLogListener
 import info.guardianproject.arti.ArtiProxy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -52,6 +54,19 @@ class ArtiTorManagerRestartRobolectricTest {
                 running = false
                 Unit
             }.on { stop() }
+        }
+    }
+
+    /** Arti's failure line for a lost stream: the Err branch of client.connect() in tools/arti-build. */
+    private val circuitFailureLine =
+        "Arti: ERROR: Failed to connect through Tor: Error { detail: StreamFailed { kind: " +
+            "\"data\", cause: Protocol { action: \"begin stream\", peer: None, " +
+            "error: EndReceived(EndReason(MISC)), unique_id: Some(UniqId { chan: 45, circ: 1 }) } } }"
+
+    /** Monotonic clock the circuit-health policy consults, independent of the test scheduler. */
+    private class FakeCircuitClock(var nowMs: Long = 500_000L) {
+        fun advanceMs(ms: Long) {
+            nowMs += ms
         }
     }
 
@@ -103,6 +118,49 @@ class ArtiTorManagerRestartRobolectricTest {
         assertFalse(manager.isProxyEnabled())
     }
 
+    @Test
+    fun `flaky circuits with successful connects never downgrade or restart`() = withManager { manager, probe ->
+        // Steady state: Tor is up, bootstrapped, and reporting connected.
+        val clock = FakeCircuitClock()
+        manager.circuitFailureClock = { clock.nowMs }
+        manager.markRunningAndBootstrapped()
+        val listener = manager.artiLogListener()
+
+        // The pattern from the disconnect report: some connects fail, others succeed
+        // in between, for as long as anyone watches.
+        repeat(6) {
+            listener.onLogLine(circuitFailureLine)
+            clock.advanceMs(2_000L)
+            listener.onLogLine("Arti: Tor connection established to relay.example:443")
+            clock.advanceMs(6_000L)
+        }
+
+        assertEquals(
+            "interleaved successes must keep the session connected",
+            ArtiTorManager.TorState.RUNNING,
+            manager.statusFlow.value.state
+        )
+        assertEquals(100, manager.statusFlow.value.bootstrapPercent)
+        assertEquals("no restart should have been scheduled", 0, probe.startCalls)
+    }
+
+    @Test
+    fun `a sustained outage with no successful connects still downgrades`() = withManager { manager, probe ->
+        val clock = FakeCircuitClock()
+        manager.circuitFailureClock = { clock.nowMs }
+        manager.markRunningAndBootstrapped()
+        val listener = manager.artiLogListener()
+
+        repeat(4) {
+            listener.onLogLine(circuitFailureLine)
+            clock.advanceMs(8_000L)
+        }
+
+        assertEquals(ArtiTorManager.TorState.BOOTSTRAPPING, manager.statusFlow.value.state)
+        assertEquals(75, manager.statusFlow.value.bootstrapPercent)
+        assertEquals("downgrade alone must not restart the proxy", 0, probe.startCalls)
+    }
+
     private fun withManager(
         probe: ProxyProbe = ProxyProbe(),
         body: suspend TestScope.(ArtiTorManager, ProxyProbe) -> Unit
@@ -136,6 +194,30 @@ class ArtiTorManagerRestartRobolectricTest {
         val field = ArtiTorManager::class.java.getDeclaredField(name)
         field.isAccessible = true
         field.set(this, value)
+    }
+
+    /** Puts the manager into steady state: RUNNING lifecycle, bootstrapped, reporting connected. */
+    private fun ArtiTorManager.markRunningAndBootstrapped() {
+        val statusField = ArtiTorManager::class.java.getDeclaredField("_statusFlow")
+        statusField.isAccessible = true
+        @Suppress("UNCHECKED_CAST")
+        val status = statusField.get(this) as MutableStateFlow<ArtiTorManager.TorStatus>
+        status.value = status.value.copy(
+            state = ArtiTorManager.TorState.RUNNING,
+            bootstrapPercent = 100,
+            running = true,
+            mode = TorMode.ON
+        )
+        // lifecycleState is a private nested enum; reach its RUNNING constant by name.
+        val lifecycleClass = Class.forName("com.bitchat.android.net.ArtiTorManager\$LifecycleState")
+        val runningState = lifecycleClass.getMethod("valueOf", String::class.java).invoke(null, "RUNNING")
+        setField("lifecycleState", runningState)
+    }
+
+    private fun ArtiTorManager.artiLogListener(): ArtiLogListener {
+        val field = ArtiTorManager::class.java.getDeclaredField("artiLogListener")
+        field.isAccessible = true
+        return field.get(this) as ArtiLogListener
     }
 
     private companion object {

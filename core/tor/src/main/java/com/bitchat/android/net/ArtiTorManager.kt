@@ -666,6 +666,13 @@ class ArtiTorManager internal constructor(
             noteCircuitFailure(currentLifecycle)
             return
         }
+        if (circuitHealth.isCircuitSuccess(s)) {
+            // A successful connect is wire progress: clear the failure tally so a flaky
+            // but working session is never downgraded into a restart loop. See
+            // TorCircuitHealthPolicy.
+            circuitHealth.reset()
+            return
+        }
         if (alreadyRunning && currentLifecycle == LifecycleState.RUNNING) {
             // Fast path when steady-state RUNNING: only check for fatal lock errors.
             if (s.contains("Another process has the lock on our state files", ignoreCase = true)) {
