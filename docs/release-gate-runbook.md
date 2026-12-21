@@ -252,6 +252,11 @@ public broadcast, live push-to-talk, announce, file send/receive, BLE toggle, st
 raw packet injection. Results are JSON files in the app sandbox polled by the
 host (`cache/testhook/results/<id>.json`, also logged under tag `TestHook`).
 
+Use Mesh Lab only for changes touching hardware-dependent features (mesh
+discovery/routing, Bluetooth/BLE, Wi-Fi Aware, foreground-service power, or
+audio/Wear hardware); for internet-only or UI changes (e.g., Nostr, geohash,
+Tor), use unit and emulator tests instead.
+
 ### Prerequisites
 
 - A JDK (e.g. the one bundled with Android Studio; set `JAVA_HOME`) and the
@@ -308,12 +313,21 @@ python3 tools/release_gate/mesh_lab.py scenario all \
 | `raw` | raw packet injection is accepted by the mesh |
 | `session_recovery` | force-stop B mid-session: identity persists, re-handshake, DMs flow again |
 | `identity_reset` | pm clear B mid-session: new identity, rediscovery, handshake, DMs |
+| `bridge_gateway` | live BLE GATEWAY/BRIDGE capabilities & TLV `0x06` discovery, `TO_GATEWAY`/`FROM_GATEWAY` channel delivery, passive `FROM_BRIDGE` `#mesh` delivery, peer-cell adoption, `TO_BRIDGE` uplink, and disable teardown (synthetic geohash only) |
 | `all` | every scenario above in sequence |
 
 Each run writes `<scenario>-evidence.json` to `--out` (digests, timings,
 session states, logcat excerpts on failure) and exits non-zero on failure.
 Evidence is a local diagnostic artifact; it may contain lab peer IDs and is
 not privacy-checked like release-gate bundles — do not publish it.
+
+### Phone and watch
+
+Pass `--serial-watch <watch-serial>` instead of `--serial-b` to make device B a
+Wear OS watch, and `--watch-apk wear/build/outputs/apk/debug/wear-debug.apk` to
+`setup`. Keep the watch awake on its charger. `scenario all` then runs only the
+scenarios the watch supports (see `WATCH_SCENARIOS` in `mesh_lab.py`), including
+`ptt_dm` and `ptt_broadcast`.
 
 ### Ad-hoc commands
 

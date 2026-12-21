@@ -42,8 +42,10 @@
     <string name="notification_messages_from_people">%1$d meddelanden från %2$d personer</string>
     <string name="notification_more_conversations">och %1$d fler konversationer</string>
     <string name="notification_active_peers_title">bitchatter i närheten!</string>
-    <string name="notification_active_peers_one">1 person i närheten</string>
-    <string name="notification_active_peers_many">%1$d personer i närheten</string>
+    <plurals name="notification_active_peers_body">
+        <item quantity="one">%1$d person i närheten</item>
+        <item quantity="other">%1$d personer i närheten</item>
+    </plurals>
     <string name="notification_new_messages">Nya meddelanden</string>
     <string name="notification_new_location_messages">Nya platsmeddelanden</string>
     <string name="notification_mentions_in">Nämnd i %1$s</string>
@@ -340,19 +342,7 @@
         <item quantity="one">1 person</item>
         <item quantity="other">%d personer</item>
     </plurals>
-  <plurals name="location_notes_title">
-    <item quantity="one">#%1$s ± 1 • %2$d anteckning</item>
-    <item quantity="other">#%1$s ± 1 • %2$d anteckningar</item>
-  </plurals>
-  <string name="location_notes_description">lägg till korta permanenta anteckningar för den här platsen så att andra besökare kan hitta dem.</string>
-  <string name="location_notes_relays_unavailable">geo-reläer är inte tillgängliga; anteckningar pausade</string>
-  <string name="location_notes_no_relays_title">inga geo-reläer i närheten</string>
-  <string name="location_notes_no_relays_desc">anteckningar är beroende av geo-reläer. kontrollera anslutningen och försök igen.</string>
-  <string name="loading_location_notes">laddar anteckningar…</string>
-  <string name="location_notes_empty_title">inga anteckningar ännu</string>
-  <string name="location_notes_empty_desc">var först med att lägga till en anteckning för den här platsen.</string>
   <string name="dismiss">stäng</string>
-  <string name="location_notes_input_placeholder">lägg till en anteckning för den här platsen</string>
     <string name="bluetooth_recommended">Bluetooth rekommenderas</string>
     <string name="mesh_service_notification_content">Mesh körs — %1$d peers</string>
 
@@ -392,9 +382,6 @@
   <string name="verify_success_body">You verified %1$s</string>
   <string name="verify_success_system_message">verified %1$s</string>
     <string name="cd_open_about">Öppna Om</string>
-  <string name="nearby_notes_reveal">kolla om anteckningar lämnats här</string>
-  <string name="nearby_notes_one">1 anteckning lämnad här — tryck för att läsa</string>
-  <string name="nearby_notes_many">%d anteckningar lämnade här — tryck för att läsa</string>
     <string name="about_language">Språk</string>
     <string name="about_app_language">Appspråk</string>
     <string name="about_system_default">Systemstandard</string>
@@ -508,4 +495,26 @@
     <string name="translation_private_subtitle">Av håller privat text utanför alla översättningsmotorer.</string>
     <string name="translation_endpoint_title">Endpoint</string>
     <string name="translation_endpoint_hint">https:// din egen LibreTranslate-server</string>
+    <!-- Walkie-talkie -->
+    <string name="walkie_title">Walkie-talkie</string>
+    <string name="cd_open_walkie">Öppna walkie-talkie</string>
+    <string name="walkie_nearby_count">%1$d i närheten</string>
+    <string name="walkie_hold_to_talk">håll in för att prata</string>
+    <string name="walkie_on_air">i sändning</string>
+    <string name="walkie_recording">spelar in</string>
+    <string name="walkie_release_to_cancel">släpp för att avbryta</string>
+    <string name="walkie_sent">skickat</string>
+    <string name="walkie_sent_at_limit">skickat · gräns på 1 minut</string>
+    <string name="walkie_failed">mikrofonen är inte tillgänglig</string>
+    <string name="walkie_talking">%1$s pratar</string>
+    <string name="walkie_ready_voice_note">endast röstanteckning</string>
+    <string name="walkie_ready_live_off">liveröst är av</string>
+    <string name="walkie_hint_slide_cancel">dra uppåt för att avbryta</string>
+    <string name="walkie_a11y_talk">börja prata</string>
+    <string name="walkie_a11y_send">skicka</string>
+    <string name="walkie_you">du</string>
+    <string name="walkie_a11y_channel">Kanal %1$s, %2$d av %3$d</string>
+    <string name="walkie_a11y_next_channel">Nästa kanal</string>
+    <string name="walkie_a11y_previous_channel">Föregående kanal</string>
+    <string name="walkie_alone_title">Ingen inom räckhåll än</string>
 </resources>

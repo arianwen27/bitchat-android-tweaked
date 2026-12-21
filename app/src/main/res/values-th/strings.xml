@@ -48,8 +48,9 @@
     <string name="notification_messages_from_people">ข้อความ %1$d จาก %2$d คน</string>
     <string name="notification_more_conversations">และการสนทนาอีก %1$d รายการ</string>
     <string name="notification_active_peers_title">มีผู้ใช้ใกล้คุณ!</string>
-    <string name="notification_active_peers_one">มี 1 คนใกล้คุณ</string>
-    <string name="notification_active_peers_many">มี %1$d คนใกล้คุณ</string>
+    <plurals name="notification_active_peers_body">
+        <item quantity="other">มี %1$d คนใกล้คุณ</item>
+    </plurals>
     <string name="notification_new_messages">ข้อความใหม่</string>
     <string name="notification_new_location_messages">ข้อความตำแหน่งใหม่</string>
     <string name="notification_mentions_in">ถูกกล่าวถึงใน %1$s</string>
@@ -394,9 +395,6 @@
   <string name="verify_success_body">You verified %1$s</string>
   <string name="verify_success_system_message">verified %1$s</string>
     <string name="cd_open_about">เปิดเกี่ยวกับ</string>
-  <string name="nearby_notes_reveal">ดูว่ามีโน้ตทิ้งไว้ที่นี่หรือไม่</string>
-  <string name="nearby_notes_one">มี 1 โน้ตทิ้งไว้ที่นี่ — แตะเพื่ออ่าน</string>
-  <string name="nearby_notes_many">มี %d โน้ตทิ้งไว้ที่นี่ — แตะเพื่ออ่าน</string>
     <string name="about_language">ภาษา</string>
     <string name="about_app_language">ภาษาของแอป</string>
     <string name="about_system_default">ค่าเริ่มต้นของระบบ</string>
@@ -507,4 +505,26 @@
     <string name="translation_private_subtitle">เมื่อปิด ข้อความส่วนตัวจะไม่ถูกส่งไปยัง engine การแปล</string>
     <string name="translation_endpoint_title">Endpoint</string>
     <string name="translation_endpoint_hint">https:// เซิร์ฟเวอร์ LibreTranslate ของคุณเอง</string>
+    <!-- Walkie-talkie -->
+    <string name="walkie_title">วิทยุสื่อสาร</string>
+    <string name="cd_open_walkie">เปิดวิทยุสื่อสาร</string>
+    <string name="walkie_nearby_count">ใกล้เคียง %1$d คน</string>
+    <string name="walkie_hold_to_talk">กดค้างไว้เพื่อพูด</string>
+    <string name="walkie_on_air">กำลังออกอากาศ</string>
+    <string name="walkie_recording">กำลังบันทึก</string>
+    <string name="walkie_release_to_cancel">ปล่อยเพื่อยกเลิก</string>
+    <string name="walkie_sent">ส่งแล้ว</string>
+    <string name="walkie_sent_at_limit">ส่งแล้ว · จำกัด 1 นาที</string>
+    <string name="walkie_failed">ไมโครโฟนใช้งานไม่ได้</string>
+    <string name="walkie_talking">%1$s กำลังพูด</string>
+    <string name="walkie_ready_voice_note">ข้อความเสียงเท่านั้น</string>
+    <string name="walkie_ready_live_off">ปิดเสียงสดอยู่</string>
+    <string name="walkie_hint_slide_cancel">เลื่อนขึ้นเพื่อยกเลิก</string>
+    <string name="walkie_a11y_talk">เริ่มพูด</string>
+    <string name="walkie_a11y_send">ส่ง</string>
+    <string name="walkie_you">คุณ</string>
+    <string name="walkie_a11y_channel">ช่อง %1$s, %2$d จาก %3$d</string>
+    <string name="walkie_a11y_next_channel">ช่องถัดไป</string>
+    <string name="walkie_a11y_previous_channel">ช่องก่อนหน้า</string>
+    <string name="walkie_alone_title">ยังไม่มีใครอยู่ในระยะ</string>
 </resources>

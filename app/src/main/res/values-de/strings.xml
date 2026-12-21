@@ -48,8 +48,10 @@
     <string name="notification_messages_from_people">%1$d Nachrichten von %2$d Personen</string>
     <string name="notification_more_conversations">und %1$d weitere Unterhaltungen</string>
     <string name="notification_active_peers_title">bitchatter in der Nähe!</string>
-    <string name="notification_active_peers_one">1 Person in der Nähe</string>
-    <string name="notification_active_peers_many">%1$d Personen in der Nähe</string>
+    <plurals name="notification_active_peers_body">
+        <item quantity="one">%1$d Person in der Nähe</item>
+        <item quantity="other">%1$d Personen in der Nähe</item>
+    </plurals>
     <string name="notification_new_messages">Neue Nachrichten</string>
     <string name="notification_new_location_messages">Neue Standort‑Nachrichten</string>
     <string name="notification_mentions_in">Erwähnt in %1$s</string>
@@ -356,19 +358,7 @@
     </plurals>
 
 
-  <plurals name="location_notes_title">
-    <item quantity="one">#%1$s ± 1 • %2$d Notiz</item>
-    <item quantity="other">#%1$s ± 1 • %2$d Notizen</item>
-  </plurals>
-  <string name="location_notes_description">füge kurze dauerhafte Notizen zu diesem Ort hinzu, damit andere Besucher sie finden.</string>
-  <string name="location_notes_relays_unavailable">Geo-Relays nicht verfügbar; Notizen pausiert</string>
-  <string name="location_notes_no_relays_title">keine Geo-Relays in der Nähe</string>
-  <string name="location_notes_no_relays_desc">Notizen basieren auf Geo-Relays. Verbindung prüfen und erneut versuchen.</string>
-  <string name="loading_location_notes">Notizen werden geladen…</string>
-  <string name="location_notes_empty_title">noch keine Notizen</string>
-  <string name="location_notes_empty_desc">sei der Erste, der hier eine Notiz hinterlässt.</string>
   <string name="dismiss">schließen</string>
-  <string name="location_notes_input_placeholder">füge eine Notiz zu diesem Ort hinzu</string>
     <string name="bluetooth_recommended">Bluetooth empfohlen</string>
     <string name="mesh_service_notification_content">Mesh läuft — %1$d Peers</string>
 
@@ -408,9 +398,6 @@
   <string name="verify_success_body">Du hast %1$s verifiziert</string>
   <string name="verify_success_system_message">verifiziert %1$s</string>
     <string name="cd_open_about">Info öffnen</string>
-  <string name="nearby_notes_reveal">nachsehen, ob hier notizen hinterlassen wurden</string>
-  <string name="nearby_notes_one">1 notiz hier hinterlassen — tippen zum lesen</string>
-  <string name="nearby_notes_many">%d notizen hier hinterlassen — tippen zum lesen</string>
     <string name="about_language">Sprache</string>
     <string name="about_app_language">App-Sprache</string>
     <string name="about_system_default">Systemstandard</string>
@@ -524,4 +511,26 @@
     <string name="translation_private_subtitle">Aus hält privaten Text von jeder Übersetzungs-Engine fern.</string>
     <string name="translation_endpoint_title">Endpunkt</string>
     <string name="translation_endpoint_hint">https:// dein eigener LibreTranslate-Server</string>
+    <!-- Walkie-talkie -->
+    <string name="walkie_title">Walkie-Talkie</string>
+    <string name="cd_open_walkie">Walkie-Talkie öffnen</string>
+    <string name="walkie_nearby_count">%1$d in der Nähe</string>
+    <string name="walkie_hold_to_talk">zum Sprechen halten</string>
+    <string name="walkie_on_air">auf Sendung</string>
+    <string name="walkie_recording">Aufnahme</string>
+    <string name="walkie_release_to_cancel">loslassen zum Abbrechen</string>
+    <string name="walkie_sent">gesendet</string>
+    <string name="walkie_sent_at_limit">gesendet · 1-Minuten-Limit</string>
+    <string name="walkie_failed">Mikrofon nicht verfügbar</string>
+    <string name="walkie_talking">%1$s spricht</string>
+    <string name="walkie_ready_voice_note">nur Sprachnotiz</string>
+    <string name="walkie_ready_live_off">Live-Sprache ist aus</string>
+    <string name="walkie_hint_slide_cancel">zum Abbrechen nach oben schieben</string>
+    <string name="walkie_a11y_talk">sprechen beginnen</string>
+    <string name="walkie_a11y_send">senden</string>
+    <string name="walkie_you">du</string>
+    <string name="walkie_a11y_channel">Kanal %1$s, %2$d von %3$d</string>
+    <string name="walkie_a11y_next_channel">Nächster Kanal</string>
+    <string name="walkie_a11y_previous_channel">Vorheriger Kanal</string>
+    <string name="walkie_alone_title">Noch niemand in Reichweite</string>
 </resources>

@@ -44,8 +44,9 @@
   <string name="notification_messages_from_people">%1$d mesej daripada %2$d orang</string>
   <string name="notification_more_conversations">dan %1$d perbualan lagi</string>
   <string name="notification_active_peers_title">👥 bitchatter berdekatan!</string>
-  <string name="notification_active_peers_one">1 orang berdekatan</string>
-  <string name="notification_active_peers_many">%1$d orang berdekatan</string>
+  <plurals name="notification_active_peers_body">
+      <item quantity="other">%1$d orang berdekatan</item>
+  </plurals>
   <string name="notification_new_messages">Mesej Baharu</string>
   <string name="notification_new_location_messages">Mesej Lokasi Baharu</string>
   <string name="notification_mentions_in">Disebut dalam %1$s</string>
@@ -74,7 +75,6 @@
   <!-- Chat header &amp; accessibility -->
   <string name="cd_nostr_reachable">Boleh dihubungi melalui Nostr</string>
   <string name="cd_unread_private_messages">Mesej peribadi belum dibaca</string>
-  <string name="cd_location_notes">Nota lokasi</string>
   <string name="cd_teleported">Diteleport</string>
   <string name="cd_open_location_channels">Buka tetapan lokasi dan saluran</string>
   <string name="cd_connected_peers">Rakan disambungkan</string>
@@ -220,19 +220,7 @@
   <string name="location_level_province">wilayah</string>
   <string name="location_level_region">rantau</string>
 
-  <!-- Location notes sheet -->
-  <plurals name="location_notes_title">
-    <item quantity="other">#%1$s ± 1 • %2$d nota</item>
-  </plurals>
-  <string name="location_notes_description">tambah nota kekal ringkas pada lokasi ini untuk pelawat lain temui.</string>
-  <string name="location_notes_relays_unavailable">geganti geo tidak tersedia; nota dijeda</string>
-  <string name="location_notes_no_relays_title">tiada geganti geo berdekatan</string>
-  <string name="location_notes_no_relays_desc">nota bergantung pada geganti geo. semak sambungan dan cuba lagi.</string>
-  <string name="loading_location_notes">memuatkan nota…</string>
-  <string name="location_notes_empty_title">belum ada nota</string>
-  <string name="location_notes_empty_desc">jadilah yang pertama menambah satu untuk tempat ini.</string>
   <string name="dismiss">tolak</string>
-  <string name="location_notes_input_placeholder">tambah nota untuk tempat ini</string>
 
   <!-- Debug / Diagnostics -->
   <string name="debug_tools">alat nyahpepijat</string>
@@ -559,4 +547,26 @@
     <string name="translation_private_subtitle">Apabila mati, teks peribadi tidak pernah dihantar ke engine terjemahan.</string>
     <string name="translation_endpoint_title">Endpoint</string>
     <string name="translation_endpoint_hint">https:// pelayan LibreTranslate anda sendiri</string>
+  <!-- Walkie-talkie -->
+  <string name="walkie_title">Walkie-talkie</string>
+  <string name="cd_open_walkie">Buka walkie-talkie</string>
+  <string name="walkie_nearby_count">%1$d berdekatan</string>
+  <string name="walkie_hold_to_talk">tahan untuk bercakap</string>
+  <string name="walkie_on_air">sedang bersiaran</string>
+  <string name="walkie_recording">merakam</string>
+  <string name="walkie_release_to_cancel">lepaskan untuk batal</string>
+  <string name="walkie_sent">dihantar</string>
+  <string name="walkie_sent_at_limit">dihantar · had 1 minit</string>
+  <string name="walkie_failed">mikrofon tidak tersedia</string>
+  <string name="walkie_talking">%1$s sedang bercakap</string>
+  <string name="walkie_ready_voice_note">nota suara sahaja</string>
+  <string name="walkie_ready_live_off">suara langsung dimatikan</string>
+  <string name="walkie_hint_slide_cancel">leret ke atas untuk batal</string>
+  <string name="walkie_a11y_talk">mula bercakap</string>
+  <string name="walkie_a11y_send">hantar</string>
+  <string name="walkie_you">anda</string>
+  <string name="walkie_a11y_channel">Saluran %1$s, %2$d daripada %3$d</string>
+  <string name="walkie_a11y_next_channel">Saluran seterusnya</string>
+  <string name="walkie_a11y_previous_channel">Saluran sebelumnya</string>
+  <string name="walkie_alone_title">Belum ada sesiapa dalam julat</string>
 </resources>

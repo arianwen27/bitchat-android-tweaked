@@ -48,8 +48,9 @@
     <string name="notification_messages_from_people">%1$d pesan dari %2$d orang</string>
     <string name="notification_more_conversations">dan %1$d percakapan lagi</string>
     <string name="notification_active_peers_title">bitchatter terdekat!</string>
-    <string name="notification_active_peers_one">1 orang terdekat</string>
-    <string name="notification_active_peers_many">%1$d orang terdekat</string>
+    <plurals name="notification_active_peers_body">
+        <item quantity="other">%1$d orang terdekat</item>
+    </plurals>
     <string name="notification_new_messages">Pesan baru</string>
     <string name="notification_new_location_messages">Pesan lokasi baru</string>
     <string name="notification_mentions_in">Disebut di %1$s</string>
@@ -355,19 +356,7 @@
         <item quantity="other">%d orang</item>
     </plurals>
 
-  <plurals name="location_notes_title">
-    <item quantity="one">#%1$s ± 1 • %2$d catatan</item>
-    <item quantity="other">#%1$s ± 1 • %2$d catatan</item>
-  </plurals>
-  <string name="location_notes_description">tambahkan catatan singkat permanen ke lokasi ini agar pengunjung lain dapat menemukannya.</string>
-  <string name="location_notes_relays_unavailable">relay geo tidak tersedia; catatan dijeda</string>
-  <string name="location_notes_no_relays_title">tidak ada relay geo di sekitar</string>
-  <string name="location_notes_no_relays_desc">catatan bergantung pada relay geo. periksa koneksi lalu coba lagi.</string>
-  <string name="loading_location_notes">memuat catatan…</string>
-  <string name="location_notes_empty_title">belum ada catatan</string>
-  <string name="location_notes_empty_desc">jadilah yang pertama menambahkan catatan untuk tempat ini.</string>
   <string name="dismiss">tutup</string>
-  <string name="location_notes_input_placeholder">tambahkan catatan untuk tempat ini</string>
     <string name="bluetooth_recommended">Bluetooth Recommended</string>
     <string name="mesh_service_notification_content">Mesh berjalan — %1$d peer</string>
 
@@ -407,9 +396,6 @@
   <string name="verify_success_body">You verified %1$s</string>
   <string name="verify_success_system_message">verified %1$s</string>
     <string name="cd_open_about">Buka Tentang</string>
-  <string name="nearby_notes_reveal">periksa catatan yang ditinggalkan di sini</string>
-  <string name="nearby_notes_one">1 catatan ditinggalkan di sini — ketuk untuk membaca</string>
-  <string name="nearby_notes_many">%d catatan ditinggalkan di sini — ketuk untuk membaca</string>
     <string name="about_language">Bahasa</string>
     <string name="about_app_language">Bahasa aplikasi</string>
     <string name="about_system_default">Default sistem</string>
@@ -520,4 +506,26 @@
     <string name="translation_private_subtitle">Saat nonaktif, teks privat tidak pernah dikirim ke engine terjemahan.</string>
     <string name="translation_endpoint_title">Endpoint</string>
     <string name="translation_endpoint_hint">https:// server LibreTranslate Anda sendiri</string>
+    <!-- Walkie-talkie -->
+    <string name="walkie_title">Walkie-talkie</string>
+    <string name="cd_open_walkie">Buka walkie-talkie</string>
+    <string name="walkie_nearby_count">%1$d di sekitar</string>
+    <string name="walkie_hold_to_talk">tahan untuk bicara</string>
+    <string name="walkie_on_air">mengudara</string>
+    <string name="walkie_recording">merekam</string>
+    <string name="walkie_release_to_cancel">lepas untuk batal</string>
+    <string name="walkie_sent">terkirim</string>
+    <string name="walkie_sent_at_limit">terkirim · batas 1 menit</string>
+    <string name="walkie_failed">mikrofon tidak tersedia</string>
+    <string name="walkie_talking">%1$s sedang bicara</string>
+    <string name="walkie_ready_voice_note">hanya pesan suara</string>
+    <string name="walkie_ready_live_off">suara langsung nonaktif</string>
+    <string name="walkie_hint_slide_cancel">geser ke atas untuk batal</string>
+    <string name="walkie_a11y_talk">mulai bicara</string>
+    <string name="walkie_a11y_send">kirim</string>
+    <string name="walkie_you">kamu</string>
+    <string name="walkie_a11y_channel">Kanal %1$s, %2$d dari %3$d</string>
+    <string name="walkie_a11y_next_channel">Kanal berikutnya</string>
+    <string name="walkie_a11y_previous_channel">Kanal sebelumnya</string>
+    <string name="walkie_alone_title">Belum ada yang dalam jangkauan</string>
 </resources>

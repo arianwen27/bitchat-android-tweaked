@@ -47,8 +47,10 @@
     <string name="notification_messages_from_people">%2$d ადამიანიდან %1$d შეტყობინება</string>
     <string name="notification_more_conversations">და კიდევ %1$d საუბარი</string>
     <string name="notification_active_peers_title">bitchatter-ები ახლოს!</string>
-    <string name="notification_active_peers_one">1 ადამიანი ახლოს</string>
-    <string name="notification_active_peers_many">ახლოს %1$d ადამიანი</string>
+    <plurals name="notification_active_peers_body">
+        <item quantity="one">%1$d ადამიანი ახლოს</item>
+        <item quantity="other">ახლოს %1$d ადამიანი</item>
+    </plurals>
     <string name="notification_new_messages">ახალი შეტყობინებები</string>
     <string name="notification_new_location_messages">მდებარეობის ახალი შეტყობინებები</string>
     <string name="notification_mentions_in">ხსენება %1$s-ში</string>
@@ -393,9 +395,6 @@
   <string name="verify_success_body">You verified %1$s</string>
   <string name="verify_success_system_message">verified %1$s</string>
     <string name="cd_open_about">აპის შესახებ გახსნა</string>
-  <string name="nearby_notes_reveal">აქ დატოვებული ჩანაწერების შემოწმება</string>
-  <string name="nearby_notes_one">აქ 1 ჩანაწერია დატოვებული — წასაკითხად შეეხეთ</string>
-  <string name="nearby_notes_many">აქ %d ჩანაწერია დატოვებული — წასაკითხად შეეხეთ</string>
     <string name="about_language">ენა</string>
     <string name="about_app_language">აპის ენა</string>
     <string name="about_system_default">სისტემის ნაგულისხმევი</string>
@@ -412,4 +411,26 @@
     <string name="cd_show_whole_globe">მთელი გლობუსის ჩვენება</string>
     <string name="cd_globe_activity">%1$d აქტიური ჩატი, %2$d ადამიანი ონლაინ</string>
     <string name="cd_channel_activity">%1$d ადამიანი, %2$d შეტყობინება ბოლო საათში</string>
+    <!-- Walkie-talkie -->
+    <string name="walkie_title">რაცია</string>
+    <string name="cd_open_walkie">რაციის გახსნა</string>
+    <string name="walkie_nearby_count">%1$d ახლოს</string>
+    <string name="walkie_hold_to_talk">დააჭირეთ და ისაუბრეთ</string>
+    <string name="walkie_on_air">ეთერში</string>
+    <string name="walkie_recording">იწერება</string>
+    <string name="walkie_release_to_cancel">გაუშვით გასაუქმებლად</string>
+    <string name="walkie_sent">გაიგზავნა</string>
+    <string name="walkie_sent_at_limit">გაიგზავნა · 1 წუთის ლიმიტი</string>
+    <string name="walkie_failed">მიკროფონი მიუწვდომელია</string>
+    <string name="walkie_talking">%1$s საუბრობს</string>
+    <string name="walkie_ready_voice_note">მხოლოდ ხმოვანი ჩანაწერი</string>
+    <string name="walkie_ready_live_off">პირდაპირი ხმა გამორთულია</string>
+    <string name="walkie_hint_slide_cancel">გასაუქმებლად ზემოთ გადაასრიალე</string>
+    <string name="walkie_a11y_talk">საუბრის დაწყება</string>
+    <string name="walkie_a11y_send">გაგზავნა</string>
+    <string name="walkie_you">შენ</string>
+    <string name="walkie_a11y_channel">არხი %1$s, %2$d / %3$d</string>
+    <string name="walkie_a11y_next_channel">შემდეგი არხი</string>
+    <string name="walkie_a11y_previous_channel">წინა არხი</string>
+    <string name="walkie_alone_title">დიაპაზონში ჯერ არავინაა</string>
 </resources>

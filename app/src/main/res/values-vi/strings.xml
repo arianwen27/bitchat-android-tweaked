@@ -48,8 +48,9 @@
     <string name="notification_messages_from_people">%1$d tin nhắn từ %2$d người</string>
     <string name="notification_more_conversations">và %1$d cuộc trò chuyện khác</string>
     <string name="notification_active_peers_title">bitchatter gần đó!</string>
-    <string name="notification_active_peers_one">1 người gần đó</string>
-    <string name="notification_active_peers_many">%1$d người gần đó</string>
+    <plurals name="notification_active_peers_body">
+        <item quantity="other">%1$d người gần đó</item>
+    </plurals>
     <string name="notification_new_messages">Tin nhắn mới</string>
     <string name="notification_new_location_messages">Tin nhắn vị trí mới</string>
     <string name="notification_mentions_in">Được nhắc đến trong %1$s</string>
@@ -394,9 +395,6 @@
   <string name="verify_success_body">You verified %1$s</string>
   <string name="verify_success_system_message">verified %1$s</string>
     <string name="cd_open_about">Mở phần Giới thiệu</string>
-  <string name="nearby_notes_reveal">kiểm tra ghi chú để lại ở đây</string>
-  <string name="nearby_notes_one">có 1 ghi chú để lại ở đây — chạm để đọc</string>
-  <string name="nearby_notes_many">có %d ghi chú để lại ở đây — chạm để đọc</string>
     <string name="about_language">Ngôn ngữ</string>
     <string name="about_app_language">Ngôn ngữ ứng dụng</string>
     <string name="about_system_default">Mặc định hệ thống</string>
@@ -507,4 +505,26 @@
     <string name="translation_private_subtitle">Khi tắt, văn bản riêng tư không bao giờ gửi tới engine dịch.</string>
     <string name="translation_endpoint_title">Endpoint</string>
     <string name="translation_endpoint_hint">https:// server LibreTranslate của riêng bạn</string>
+    <!-- Walkie-talkie -->
+    <string name="walkie_title">Bộ đàm</string>
+    <string name="cd_open_walkie">Mở bộ đàm</string>
+    <string name="walkie_nearby_count">%1$d người gần đây</string>
+    <string name="walkie_hold_to_talk">giữ để nói</string>
+    <string name="walkie_on_air">đang phát sóng</string>
+    <string name="walkie_recording">đang ghi âm</string>
+    <string name="walkie_release_to_cancel">thả ra để hủy</string>
+    <string name="walkie_sent">đã gửi</string>
+    <string name="walkie_sent_at_limit">đã gửi · giới hạn 1 phút</string>
+    <string name="walkie_failed">micrô không khả dụng</string>
+    <string name="walkie_talking">%1$s đang nói</string>
+    <string name="walkie_ready_voice_note">chỉ tin nhắn thoại</string>
+    <string name="walkie_ready_live_off">giọng nói trực tiếp đang tắt</string>
+    <string name="walkie_hint_slide_cancel">vuốt lên để hủy</string>
+    <string name="walkie_a11y_talk">bắt đầu nói</string>
+    <string name="walkie_a11y_send">gửi</string>
+    <string name="walkie_you">bạn</string>
+    <string name="walkie_a11y_channel">Kênh %1$s, %2$d trên %3$d</string>
+    <string name="walkie_a11y_next_channel">Kênh tiếp theo</string>
+    <string name="walkie_a11y_previous_channel">Kênh trước</string>
+    <string name="walkie_alone_title">Chưa có ai trong phạm vi</string>
 </resources>

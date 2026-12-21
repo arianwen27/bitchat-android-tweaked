@@ -48,8 +48,10 @@
     <string name="notification_messages_from_people">%1$d mensahe mula sa %2$d tao</string>
     <string name="notification_more_conversations">at %1$d pang usapan</string>
     <string name="notification_active_peers_title">mga bitchatter na malapit!</string>
-    <string name="notification_active_peers_one">1 tao sa paligid</string>
-    <string name="notification_active_peers_many">%1$d tao sa paligid</string>
+    <plurals name="notification_active_peers_body">
+        <item quantity="one">%1$d tao sa paligid</item>
+        <item quantity="other">%1$d tao sa paligid</item>
+    </plurals>
     <string name="notification_new_messages">Mga bagong mensahe</string>
     <string name="notification_new_location_messages">Mga mensahe sa lokasyon</string>
     <string name="notification_mentions_in">Nabanggit sa %1$s</string>
@@ -405,9 +407,6 @@
   <string name="verify_success_body">You verified %1$s</string>
   <string name="verify_success_system_message">verified %1$s</string>
     <string name="cd_open_about">Buksan ang Tungkol</string>
-  <string name="nearby_notes_reveal">tingnan kung may mga note na naiwan dito</string>
-  <string name="nearby_notes_one">1 note ang naiwan dito — i-tap para basahin</string>
-  <string name="nearby_notes_many">%d note ang naiwan dito — i-tap para basahin</string>
     <string name="about_language">Wika</string>
     <string name="about_app_language">Wika ng app</string>
     <string name="about_system_default">Default ng system</string>
@@ -518,4 +517,26 @@
     <string name="translation_private_subtitle">Kapag off, ang private text ay hindi kailanman ipapadala sa translation engine.</string>
     <string name="translation_endpoint_title">Endpoint</string>
     <string name="translation_endpoint_hint">https:// LibreTranslate server mo</string>
+    <!-- Walkie-talkie -->
+    <string name="walkie_title">Walkie-talkie</string>
+    <string name="cd_open_walkie">Buksan ang walkie-talkie</string>
+    <string name="walkie_nearby_count">%1$d malapit</string>
+    <string name="walkie_hold_to_talk">pindutin nang matagal para magsalita</string>
+    <string name="walkie_on_air">on air</string>
+    <string name="walkie_recording">nagre-record</string>
+    <string name="walkie_release_to_cancel">bitawan para kanselahin</string>
+    <string name="walkie_sent">naipadala</string>
+    <string name="walkie_sent_at_limit">naipadala · 1 minutong limit</string>
+    <string name="walkie_failed">hindi available ang mikropono</string>
+    <string name="walkie_talking">nagsasalita si %1$s</string>
+    <string name="walkie_ready_voice_note">voice note lang</string>
+    <string name="walkie_ready_live_off">naka-off ang live voice</string>
+    <string name="walkie_hint_slide_cancel">i-slide pataas para kanselahin</string>
+    <string name="walkie_a11y_talk">magsimulang magsalita</string>
+    <string name="walkie_a11y_send">ipadala</string>
+    <string name="walkie_you">ikaw</string>
+    <string name="walkie_a11y_channel">Channel %1$s, %2$d sa %3$d</string>
+    <string name="walkie_a11y_next_channel">Susunod na channel</string>
+    <string name="walkie_a11y_previous_channel">Nakaraang channel</string>
+    <string name="walkie_alone_title">Wala pang tao sa saklaw</string>
 </resources>

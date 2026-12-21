@@ -13,8 +13,8 @@
   <string name="loading_location_notes">טוען הערות…</string>
   <string name="location_notes_empty_title">אין עדיין הערות</string>
   <string name="location_notes_empty_desc">היה הראשון להוסיף הערה למקום זה.</string>
+    <!-- Machine-translated (Claude) — pending native-speaker review -->
   <string name="dismiss">סגור</string>
-  <string name="location_notes_input_placeholder">הוסף הערה למקום זה</string>
     <string name="skip">דלג</string>
     <string name="bluetooth_recommended">מומלץ Bluetooth</string>
     <string name="mesh_service_notification_content">רשת Mesh פועלת — %1$d עמיתים</string>
@@ -93,8 +93,11 @@
   <string name="notification_messages_from_people">%1$d הודעות מ-%2$d אנשים</string>
   <string name="notification_more_conversations">ועוד %1$d שיחות</string>
   <string name="notification_active_peers_title">👥 יש בצ׳אטרים בקרבת מקום!</string>
-  <string name="notification_active_peers_one">אדם אחד בסביבה</string>
-  <string name="notification_active_peers_many">%1$d אנשים בסביבה</string>
+  <plurals name="notification_active_peers_body">
+      <item quantity="one">אדם אחד בסביבה</item>
+      <item quantity="two">%1$d אנשים בסביבה</item>
+      <item quantity="other">%1$d אנשים בסביבה</item>
+  </plurals>
   <string name="notification_new_messages">הודעות חדשות</string>
   <string name="notification_new_location_messages">הודעות מיקום חדשות</string>
   <string name="notification_mentions_in">אוזכרת ב-%1$s</string>
@@ -120,7 +123,6 @@
   <string name="cd_add_bookmark">הוסף סימנייה</string>
   <string name="cd_nostr_reachable">נגיש דרך Nostr</string>
   <string name="cd_unread_private_messages">הודעות פרטיות שלא נקראו</string>
-  <string name="cd_location_notes">הערות מיקום</string>
   <string name="cd_teleported">טלפורט</string>
   <string name="cd_open_location_channels">פתיחת הגדרות מיקום וערוצים</string>
   <string name="cd_connected_peers">עמיתים מחוברים</string>
@@ -518,4 +520,26 @@
     <string name="translation_private_subtitle">כבוי שומר טקסט פרטי מכל מנוע תרגום.</string>
     <string name="translation_endpoint_title">נקודת קצה</string>
     <string name="translation_endpoint_hint">https:// שרת LibreTranslate משלך</string>
+  <!-- Walkie-talkie -->
+  <string name="walkie_title">ווקי-טוקי</string>
+  <string name="cd_open_walkie">פתח ווקי-טוקי</string>
+  <string name="walkie_nearby_count">%1$d בקרבת מקום</string>
+  <string name="walkie_hold_to_talk">החזק כדי לדבר</string>
+  <string name="walkie_on_air">בשידור</string>
+  <string name="walkie_recording">מקליט</string>
+  <string name="walkie_release_to_cancel">שחרר כדי לבטל</string>
+  <string name="walkie_sent">נשלח</string>
+  <string name="walkie_sent_at_limit">נשלח · מגבלה של דקה אחת</string>
+  <string name="walkie_failed">המיקרופון אינו זמין</string>
+  <string name="walkie_talking">%1$s מדבר</string>
+  <string name="walkie_ready_voice_note">הודעה קולית בלבד</string>
+  <string name="walkie_ready_live_off">קול חי כבוי</string>
+  <string name="walkie_hint_slide_cancel">החליקו למעלה לביטול</string>
+  <string name="walkie_a11y_talk">התחל לדבר</string>
+  <string name="walkie_a11y_send">שלח</string>
+  <string name="walkie_you">את/ה</string>
+  <string name="walkie_a11y_channel">ערוץ %1$s, %2$d מתוך %3$d</string>
+  <string name="walkie_a11y_next_channel">הערוץ הבא</string>
+  <string name="walkie_a11y_previous_channel">הערוץ הקודם</string>
+  <string name="walkie_alone_title">עדיין אין אף אחד בטווח</string>
 </resources>

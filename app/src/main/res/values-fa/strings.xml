@@ -48,8 +48,10 @@
     <string name="notification_messages_from_people">%1$d پیام از %2$d نفر</string>
     <string name="notification_more_conversations">و %1$d گفت‌وگوی دیگر</string>
     <string name="notification_active_peers_title">کاربران bitchat در نزدیکی!</string>
-    <string name="notification_active_peers_one">۱ نفر در نزدیکی</string>
-    <string name="notification_active_peers_many">%1$d نفر در نزدیکی</string>
+    <plurals name="notification_active_peers_body">
+        <item quantity="one">%1$d نفر در نزدیکی</item>
+        <item quantity="other">%1$d نفر در نزدیکی</item>
+    </plurals>
     <string name="notification_new_messages">پیام‌های جدید</string>
     <string name="notification_new_location_messages">پیام‌های مکانی جدید</string>
     <string name="notification_mentions_in">ذکر شده در %1$s</string>
@@ -394,9 +396,6 @@
   <string name="verify_success_body">You verified %1$s</string>
   <string name="verify_success_system_message">verified %1$s</string>
     <string name="cd_open_about">باز کردن درباره</string>
-  <string name="nearby_notes_reveal">یادداشت‌های باقی‌مانده در اینجا را بررسی کنید</string>
-  <string name="nearby_notes_one">۱ یادداشت اینجا باقی مانده — برای خواندن ضربه بزنید</string>
-  <string name="nearby_notes_many">%d یادداشت اینجا باقی مانده — برای خواندن ضربه بزنید</string>
     <string name="about_language">زبان</string>
     <string name="about_app_language">زبان برنامه</string>
     <string name="about_system_default">پیش‌فرض سیستم</string>
@@ -507,4 +506,26 @@
     <string name="translation_private_subtitle">خاموش متن خصوصی را از هر موتور ترجمه دور نگه می‌دارد.</string>
     <string name="translation_endpoint_title">نشانی</string>
     <string name="translation_endpoint_hint">https:// سرور LibreTranslate شخصی خودت</string>
+    <!-- Walkie-talkie -->
+    <string name="walkie_title">بی‌سیم</string>
+    <string name="cd_open_walkie">باز کردن بی‌سیم</string>
+    <string name="walkie_nearby_count">%1$d نفر در نزدیکی</string>
+    <string name="walkie_hold_to_talk">برای صحبت نگه دارید</string>
+    <string name="walkie_on_air">روی آنتن</string>
+    <string name="walkie_recording">در حال ضبط</string>
+    <string name="walkie_release_to_cancel">برای لغو رها کنید</string>
+    <string name="walkie_sent">ارسال شد</string>
+    <string name="walkie_sent_at_limit">ارسال شد · محدودیت 1 دقیقه</string>
+    <string name="walkie_failed">میکروفون در دسترس نیست</string>
+    <string name="walkie_talking">%1$s در حال صحبت است</string>
+    <string name="walkie_ready_voice_note">فقط پیام صوتی</string>
+    <string name="walkie_ready_live_off">صدای زنده خاموش است</string>
+    <string name="walkie_hint_slide_cancel">برای لغو به بالا بکشید</string>
+    <string name="walkie_a11y_talk">شروع صحبت</string>
+    <string name="walkie_a11y_send">ارسال</string>
+    <string name="walkie_you">شما</string>
+    <string name="walkie_a11y_channel">کانال %1$s، %2$d از %3$d</string>
+    <string name="walkie_a11y_next_channel">کانال بعدی</string>
+    <string name="walkie_a11y_previous_channel">کانال قبلی</string>
+    <string name="walkie_alone_title">هنوز کسی در محدوده نیست</string>
 </resources>

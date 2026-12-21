@@ -48,8 +48,9 @@
     <string name="notification_messages_from_people">%2$d명에게서 %1$d개의 메시지</string>
     <string name="notification_more_conversations">그리고 %1$d개의 대화 더</string>
     <string name="notification_active_peers_title">근처 bitchatter!</string>
-    <string name="notification_active_peers_one">근처 1명</string>
-    <string name="notification_active_peers_many">근처 %1$d명</string>
+    <plurals name="notification_active_peers_body">
+        <item quantity="other">근처 %1$d명</item>
+    </plurals>
     <string name="notification_new_messages">새 메시지</string>
     <string name="notification_new_location_messages">새 위치 메시지</string>
     <string name="notification_mentions_in">%1$s에서 언급됨</string>
@@ -355,19 +356,7 @@
         <item quantity="other">%d명</item>
     </plurals>
 
-  <plurals name="location_notes_title">
-    <item quantity="one">#%1$s ± 1 • %2$d개의 노트</item>
-    <item quantity="other">#%1$s ± 1 • %2$d개의 노트</item>
-  </plurals>
-  <string name="location_notes_description">다른 방문자들이 볼 수 있도록 이 위치에 짧은 영구 노트를 추가하세요.</string>
-  <string name="location_notes_relays_unavailable">지오 릴레이를 사용할 수 없음; 노트 일시 중지됨</string>
-  <string name="location_notes_no_relays_title">주변에 지오 릴레이가 없음</string>
-  <string name="location_notes_no_relays_desc">노트는 지오 릴레이에 의존합니다. 연결을 확인하고 다시 시도하세요.</string>
-  <string name="loading_location_notes">노트 불러오는 중…</string>
-  <string name="location_notes_empty_title">아직 노트가 없습니다</string>
-  <string name="location_notes_empty_desc">이 장소에 첫 번째 노트를 추가해 보세요.</string>
   <string name="dismiss">닫기</string>
-  <string name="location_notes_input_placeholder">이 장소에 노트 추가</string>
     <string name="bluetooth_recommended">블루투스 권장</string>
     <string name="mesh_service_notification_content">메시 실행 중 — %1$d 피어</string>
 
@@ -407,9 +396,6 @@
   <string name="verify_success_body">You verified %1$s</string>
   <string name="verify_success_system_message">verified %1$s</string>
     <string name="cd_open_about">정보 열기</string>
-  <string name="nearby_notes_reveal">여기 남겨진 쪽지 확인</string>
-  <string name="nearby_notes_one">여기 남겨진 쪽지 1개 — 탭하여 읽기</string>
-  <string name="nearby_notes_many">여기 남겨진 쪽지 %d개 — 탭하여 읽기</string>
     <string name="about_language">언어</string>
     <string name="about_app_language">앱 언어</string>
     <string name="about_system_default">시스템 기본값</string>
@@ -523,4 +509,26 @@
     <string name="translation_private_subtitle">꺼짐은 비공개 텍스트를 번역 엔진에 보내지 않습니다.</string>
     <string name="translation_endpoint_title">엔드포인트</string>
     <string name="translation_endpoint_hint">https:// 당신의 LibreTranslate 서버</string>
+    <!-- Walkie-talkie -->
+    <string name="walkie_title">무전기</string>
+    <string name="cd_open_walkie">무전기 열기</string>
+    <string name="walkie_nearby_count">근처 %1$d명</string>
+    <string name="walkie_hold_to_talk">길게 눌러 말하기</string>
+    <string name="walkie_on_air">송신 중</string>
+    <string name="walkie_recording">녹음 중</string>
+    <string name="walkie_release_to_cancel">손을 떼면 취소</string>
+    <string name="walkie_sent">전송됨</string>
+    <string name="walkie_sent_at_limit">전송됨 · 1분 제한</string>
+    <string name="walkie_failed">마이크를 사용할 수 없음</string>
+    <string name="walkie_talking">%1$s 님이 말하는 중</string>
+    <string name="walkie_ready_voice_note">음성 메시지만</string>
+    <string name="walkie_ready_live_off">실시간 음성 꺼짐</string>
+    <string name="walkie_hint_slide_cancel">위로 밀어서 취소</string>
+    <string name="walkie_a11y_talk">말하기 시작</string>
+    <string name="walkie_a11y_send">보내기</string>
+    <string name="walkie_you">나</string>
+    <string name="walkie_a11y_channel">채널 %1$s, %3$d개 중 %2$d번째</string>
+    <string name="walkie_a11y_next_channel">다음 채널</string>
+    <string name="walkie_a11y_previous_channel">이전 채널</string>
+    <string name="walkie_alone_title">아직 범위 안에 아무도 없어요</string>
 </resources>

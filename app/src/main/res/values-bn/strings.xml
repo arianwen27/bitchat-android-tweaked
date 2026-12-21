@@ -48,8 +48,10 @@
     <string name="notification_messages_from_people">%2$d জন থেকে %1$d বার্তা</string>
     <string name="notification_more_conversations">এবং %1$d আরো কথোপকথন</string>
     <string name="notification_active_peers_title">কাছাকাছি bitchatter!</string>
-    <string name="notification_active_peers_one">কাছাকাছি ১ জন</string>
-    <string name="notification_active_peers_many">কাছাকাছি %1$d জন</string>
+    <plurals name="notification_active_peers_body">
+        <item quantity="one">কাছাকাছি %1$d জন</item>
+        <item quantity="other">কাছাকাছি %1$d জন</item>
+    </plurals>
     <string name="notification_new_messages">নতুন বার্তা</string>
     <string name="notification_new_location_messages">নতুন অবস্থান বার্তা</string>
     <string name="notification_mentions_in">%1$s এ উল্লিখিত</string>
@@ -394,9 +396,6 @@
   <string name="verify_success_body">You verified %1$s</string>
   <string name="verify_success_system_message">verified %1$s</string>
     <string name="cd_open_about">পরিচিতি খুলুন</string>
-  <string name="nearby_notes_reveal">এখানে রাখা নোট আছে কি না দেখুন</string>
-  <string name="nearby_notes_one">এখানে 1টি নোট রাখা আছে — পড়তে ট্যাপ করুন</string>
-  <string name="nearby_notes_many">এখানে %dটি নোট রাখা আছে — পড়তে ট্যাপ করুন</string>
     <string name="about_language">ভাষা</string>
     <string name="about_app_language">অ্যাপের ভাষা</string>
     <string name="about_system_default">সিস্টেম ডিফল্ট</string>
@@ -507,4 +506,26 @@
     <string name="translation_private_subtitle">বন্ধ থাকলে ব্যক্তিগত লেখা কোনো অনুবাদ ইঞ্জিনে যায় না।</string>
     <string name="translation_endpoint_title">এন্ডপয়েন্ট</string>
     <string name="translation_endpoint_hint">https:// আপনার নিজের LibreTranslate সার্ভার</string>
+    <!-- Walkie-talkie -->
+    <string name="walkie_title">ওয়াকি-টকি</string>
+    <string name="cd_open_walkie">ওয়াকি-টকি খুলুন</string>
+    <string name="walkie_nearby_count">কাছাকাছি %1$d জন</string>
+    <string name="walkie_hold_to_talk">কথা বলতে চেপে ধরে রাখুন</string>
+    <string name="walkie_on_air">অন এয়ার</string>
+    <string name="walkie_recording">রেকর্ড হচ্ছে</string>
+    <string name="walkie_release_to_cancel">বাতিল করতে ছেড়ে দিন</string>
+    <string name="walkie_sent">পাঠানো হয়েছে</string>
+    <string name="walkie_sent_at_limit">পাঠানো হয়েছে · 1 মিনিটের সীমা</string>
+    <string name="walkie_failed">মাইক্রোফোন উপলব্ধ নেই</string>
+    <string name="walkie_talking">%1$s কথা বলছেন</string>
+    <string name="walkie_ready_voice_note">শুধু ভয়েস বার্তা</string>
+    <string name="walkie_ready_live_off">লাইভ ভয়েস বন্ধ</string>
+    <string name="walkie_hint_slide_cancel">বাতিল করতে উপরে সোয়াইপ করুন</string>
+    <string name="walkie_a11y_talk">কথা বলা শুরু করুন</string>
+    <string name="walkie_a11y_send">পাঠান</string>
+    <string name="walkie_you">আপনি</string>
+    <string name="walkie_a11y_channel">চ্যানেল %1$s, %3$d-এর মধ্যে %2$d</string>
+    <string name="walkie_a11y_next_channel">পরের চ্যানেল</string>
+    <string name="walkie_a11y_previous_channel">আগের চ্যানেল</string>
+    <string name="walkie_alone_title">এখনও কেউ রেঞ্জে নেই</string>
 </resources>

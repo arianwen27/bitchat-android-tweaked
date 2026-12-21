@@ -80,8 +80,12 @@
     <string name="notification_messages_from_people">%1$d повідомлень від %2$d людей</string>
     <string name="notification_more_conversations">і ще %1$d розмов</string>
     <string name="notification_active_peers_title">👥 bitchat-користувачі поруч!</string>
-    <string name="notification_active_peers_one">1 людина поруч</string>
-    <string name="notification_active_peers_many">%1$d людей поруч</string>
+    <plurals name="notification_active_peers_body">
+        <item quantity="one">%1$d людина поруч</item>
+        <item quantity="few">%1$d людини поруч</item>
+        <item quantity="many">%1$d людей поруч</item>
+        <item quantity="other">%1$d людей поруч</item>
+    </plurals>
     <string name="notification_new_messages">Нові повідомлення</string>
     <string name="notification_new_location_messages">Нові повідомлення в геолокації</string>
     <string name="notification_mentions_in">Згадка в %1$s</string>
@@ -103,7 +107,6 @@
     <string name="cd_add_bookmark">Додати закладку</string>
     <string name="cd_nostr_reachable">Доступний через Nostr</string>
     <string name="cd_unread_private_messages">Непрочитані приватні повідомлення</string>
-    <string name="cd_location_notes">Нотатки про місце</string>
     <string name="cd_teleported">Телепортовано</string>
     <string name="cd_open_location_channels">Відкрити налаштування розташування та каналів</string>
     <string name="cd_connected_peers">Підключені піри</string>
@@ -235,15 +238,7 @@
     <string name="location_level_city">місто</string>
     <string name="location_level_province">область</string>
     <string name="location_level_region">регіон</string>
-    <string name="location_notes_description">додайте короткі постійні нотатки до цього місця, щоб їх могли знайти інші відвідувачі.</string>
-    <string name="location_notes_relays_unavailable">гео-ретранслятори недоступні; нотатки призупинено</string>
-    <string name="location_notes_no_relays_title">поруч немає гео-ретрансляторів</string>
-    <string name="location_notes_no_relays_desc">нотатки залежать від гео-ретрансляторів. перевірте з’єднання і спробуйте ще раз.</string>
-    <string name="loading_location_notes">завантаження нотаток…</string>
-    <string name="location_notes_empty_title">поки що немає нотаток</string>
-    <string name="location_notes_empty_desc">будьте першим, хто додасть нотатку для цього місця.</string>
     <string name="dismiss">закрити</string>
-    <string name="location_notes_input_placeholder">додати нотатку для цього місця</string>
     <string name="debug_tools">інструменти розробника</string>
     <string name="debug_tools_desc">утиліти розробника для діагностики та контролю</string>
     <string name="debug_verbose_logging">детальне логування</string>
@@ -396,12 +391,6 @@
     <string name="cancel">Скасувати</string>
     <string name="tor_not_available_in_this_build">Tor недоступний у цій збірці</string>
 
-    <plurals name="location_notes_title">
-        <item quantity="one">#%1$s ± 1 • %2$d нотатка</item>
-        <item quantity="few">#%1$s ± 1 • %2$d нотатки</item>
-        <item quantity="many">#%1$s ± 1 • %2$d нотаток</item>
-        <item quantity="other">#%1$s ± 1 • %2$d нотатки</item>
-    </plurals>
 
     <plurals name="notification_and_more">
         <item quantity="one">і ще %1$d</item>
@@ -529,4 +518,26 @@
     <string name="translation_private_subtitle">Вимк. тримає приватний текст поза будь-яким рушієм перекладу.</string>
     <string name="translation_endpoint_title">Endpoint</string>
     <string name="translation_endpoint_hint">https:// ваш власний сервер LibreTranslate</string>
+    <!-- Walkie-talkie -->
+    <string name="walkie_title">Рація</string>
+    <string name="cd_open_walkie">Відкрити рацію</string>
+    <string name="walkie_nearby_count">поруч: %1$d</string>
+    <string name="walkie_hold_to_talk">утримуйте, щоб говорити</string>
+    <string name="walkie_on_air">в ефірі</string>
+    <string name="walkie_recording">запис</string>
+    <string name="walkie_release_to_cancel">відпустіть, щоб скасувати</string>
+    <string name="walkie_sent">надіслано</string>
+    <string name="walkie_sent_at_limit">надіслано · ліміт 1 хвилина</string>
+    <string name="walkie_failed">мікрофон недоступний</string>
+    <string name="walkie_talking">%1$s говорить</string>
+    <string name="walkie_ready_voice_note">лише голосове повідомлення</string>
+    <string name="walkie_ready_live_off">живий голос вимкнено</string>
+    <string name="walkie_hint_slide_cancel">проведіть угору, щоб скасувати</string>
+    <string name="walkie_a11y_talk">почати говорити</string>
+    <string name="walkie_a11y_send">надіслати</string>
+    <string name="walkie_you">ви</string>
+    <string name="walkie_a11y_channel">Канал %1$s, %2$d з %3$d</string>
+    <string name="walkie_a11y_next_channel">Наступний канал</string>
+    <string name="walkie_a11y_previous_channel">Попередній канал</string>
+    <string name="walkie_alone_title">Поки нікого в зоні досяжності</string>
 </resources>

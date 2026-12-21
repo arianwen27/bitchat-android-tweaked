@@ -48,8 +48,10 @@
     <string name="notification_messages_from_people">%1$d berichten van %2$d personen</string>
     <string name="notification_more_conversations">en %1$d meer conversaties</string>
     <string name="notification_active_peers_title">bitchatters in de buurt!</string>
-    <string name="notification_active_peers_one">1 persoon in de buurt</string>
-    <string name="notification_active_peers_many">%1$d personen in de buurt</string>
+    <plurals name="notification_active_peers_body">
+        <item quantity="one">%1$d persoon in de buurt</item>
+        <item quantity="other">%1$d personen in de buurt</item>
+    </plurals>
     <string name="notification_new_messages">Nieuwe berichten</string>
     <string name="notification_new_location_messages">Nieuwe locatieberichten</string>
     <string name="notification_mentions_in">Vermeld in %1$s</string>
@@ -380,19 +382,7 @@
         <item quantity="other">%d personen</item>
     </plurals>
 
-  <plurals name="location_notes_title">
-    <item quantity="one">#%1$s ± 1 • %2$d notitie</item>
-    <item quantity="other">#%1$s ± 1 • %2$d notities</item>
-  </plurals>
-  <string name="location_notes_description">voeg korte permanente notities toe aan deze locatie zodat andere bezoekers ze kunnen vinden.</string>
-  <string name="location_notes_relays_unavailable">geo-relays niet beschikbaar; notities gepauzeerd</string>
-  <string name="location_notes_no_relays_title">geen geo-relays in de buurt</string>
-  <string name="location_notes_no_relays_desc">notities zijn afhankelijk van geo-relays. controleer de verbinding en probeer opnieuw.</string>
-  <string name="loading_location_notes">notities laden…</string>
-  <string name="location_notes_empty_title">nog geen notities</string>
-  <string name="location_notes_empty_desc">wees de eerste die een notitie voor deze plek toevoegt.</string>
   <string name="dismiss">sluiten</string>
-  <string name="location_notes_input_placeholder">voeg een notitie toe voor deze plek</string>
     <string name="bluetooth_recommended">Bluetooth aanbevolen</string>
     <string name="mesh_service_notification_content">Mesh actief — %1$d peers</string>
 
@@ -432,9 +422,6 @@
   <string name="verify_success_body">You verified %1$s</string>
   <string name="verify_success_system_message">verified %1$s</string>
     <string name="cd_open_about">Info openen</string>
-  <string name="nearby_notes_reveal">kijk of hier notities zijn achtergelaten</string>
-  <string name="nearby_notes_one">1 notitie hier achtergelaten — tik om te lezen</string>
-  <string name="nearby_notes_many">%d notities hier achtergelaten — tik om te lezen</string>
     <string name="about_language">Taal</string>
     <string name="about_app_language">App-taal</string>
     <string name="about_system_default">Systeemstandaard</string>
@@ -548,4 +535,26 @@
     <string name="translation_private_subtitle">Uit houdt privetekst buiten elk vertaalengine.</string>
     <string name="translation_endpoint_title">Endpoint</string>
     <string name="translation_endpoint_hint">https:// je eigen LibreTranslate-server</string>
+    <!-- Walkie-talkie -->
+    <string name="walkie_title">Walkietalkie</string>
+    <string name="cd_open_walkie">Walkietalkie openen</string>
+    <string name="walkie_nearby_count">%1$d in de buurt</string>
+    <string name="walkie_hold_to_talk">ingedrukt houden om te praten</string>
+    <string name="walkie_on_air">in de lucht</string>
+    <string name="walkie_recording">opname</string>
+    <string name="walkie_release_to_cancel">loslaten om te annuleren</string>
+    <string name="walkie_sent">verzonden</string>
+    <string name="walkie_sent_at_limit">verzonden · limiet van 1 minuut</string>
+    <string name="walkie_failed">microfoon niet beschikbaar</string>
+    <string name="walkie_talking">%1$s praat</string>
+    <string name="walkie_ready_voice_note">alleen spraaknotitie</string>
+    <string name="walkie_ready_live_off">live spraak staat uit</string>
+    <string name="walkie_hint_slide_cancel">schuif omhoog om te annuleren</string>
+    <string name="walkie_a11y_talk">beginnen met praten</string>
+    <string name="walkie_a11y_send">verzenden</string>
+    <string name="walkie_you">jij</string>
+    <string name="walkie_a11y_channel">Kanaal %1$s, %2$d van %3$d</string>
+    <string name="walkie_a11y_next_channel">Volgend kanaal</string>
+    <string name="walkie_a11y_previous_channel">Vorig kanaal</string>
+    <string name="walkie_alone_title">Nog niemand binnen bereik</string>
 </resources>

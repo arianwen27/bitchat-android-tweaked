@@ -48,8 +48,10 @@
     <string name="notification_messages_from_people">%2$d लोगों से %1$d संदेश</string>
     <string name="notification_more_conversations">और %1$d वार्तालाप</string>
     <string name="notification_active_peers_title">पास में उपयोगकर्ता!</string>
-    <string name="notification_active_peers_one">पास में 1 व्यक्ति</string>
-    <string name="notification_active_peers_many">पास में %1$d लोग</string>
+    <plurals name="notification_active_peers_body">
+        <item quantity="one">पास में %1$d व्यक्ति</item>
+        <item quantity="other">पास में %1$d लोग</item>
+    </plurals>
     <string name="notification_new_messages">नए संदेश</string>
     <string name="notification_new_location_messages">नई स्थान संदेश</string>
     <string name="notification_mentions_in">%1$s में उल्लेख</string>
@@ -355,19 +357,7 @@
         <item quantity="other">%d लोग</item>
     </plurals>
 
-  <plurals name="location_notes_title">
-    <item quantity="one">#%1$s ± 1 • %2$d नोट</item>
-    <item quantity="other">#%1$s ± 1 • %2$d नोट्स</item>
-  </plurals>
-  <string name="location_notes_description">अन्य आगंतुकों के लिए इस स्थान पर छोटी स्थायी नोट्स जोड़ें।</string>
-  <string name="location_notes_relays_unavailable">जियो रिले उपलब्ध नहीं; नोट्स विरामित</string>
-  <string name="location_notes_no_relays_title">आसपास कोई जियो रिले नहीं</string>
-  <string name="location_notes_no_relays_desc">नोट्स जियो रिले पर निर्भर हैं। कनेक्शन जांचें और फिर से प्रयास करें।</string>
-  <string name="loading_location_notes">नोट्स लोड हो रहे हैं…</string>
-  <string name="location_notes_empty_title">अभी कोई नोट नहीं</string>
-  <string name="location_notes_empty_desc">इस स्थान के लिए पहला नोट जोड़ें।</string>
   <string name="dismiss">बंद करें</string>
-  <string name="location_notes_input_placeholder">इस स्थान के लिए एक नोट जोड़ें</string>
     <string name="bluetooth_recommended">ब्लूटूथ अनुशंसित</string>
     <string name="mesh_service_notification_content">मेश चल रहा है — %1$d पीयर्स</string>
 
@@ -407,9 +397,6 @@
   <string name="verify_success_body">You verified %1$s</string>
   <string name="verify_success_system_message">verified %1$s</string>
     <string name="cd_open_about">परिचय खोलें</string>
-  <string name="nearby_notes_reveal">देखें कि यहाँ नोट छोड़े गए हैं या नहीं</string>
-  <string name="nearby_notes_one">यहाँ 1 नोट छोड़ा गया है — पढ़ने के लिए टैप करें</string>
-  <string name="nearby_notes_many">यहाँ %d नोट छोड़े गए हैं — पढ़ने के लिए टैप करें</string>
     <string name="about_language">भाषा</string>
     <string name="about_app_language">ऐप की भाषा</string>
     <string name="about_system_default">सिस्टम डिफ़ॉल्ट</string>
@@ -520,4 +507,26 @@
     <string name="translation_private_subtitle">बंद निजी पाठ को किसी भी अनुवाद इंजन से दूर रखता है।</string>
     <string name="translation_endpoint_title">एंडपॉइंट</string>
     <string name="translation_endpoint_hint">https:// अपना LibreTranslate सर्वर</string>
+    <!-- Walkie-talkie -->
+    <string name="walkie_title">वॉकी-टॉकी</string>
+    <string name="cd_open_walkie">वॉकी-टॉकी खोलें</string>
+    <string name="walkie_nearby_count">%1$d आस-पास</string>
+    <string name="walkie_hold_to_talk">बोलने के लिए दबाए रखें</string>
+    <string name="walkie_on_air">ऑन एयर</string>
+    <string name="walkie_recording">रिकॉर्ड हो रहा है</string>
+    <string name="walkie_release_to_cancel">रद्द करने के लिए छोड़ें</string>
+    <string name="walkie_sent">भेजा गया</string>
+    <string name="walkie_sent_at_limit">भेजा गया · 1 मिनट की सीमा</string>
+    <string name="walkie_failed">माइक्रोफ़ोन उपलब्ध नहीं</string>
+    <string name="walkie_talking">%1$s बोल रहे हैं</string>
+    <string name="walkie_ready_voice_note">केवल वॉइस नोट</string>
+    <string name="walkie_ready_live_off">लाइव वॉइस बंद है</string>
+    <string name="walkie_hint_slide_cancel">रद्द करने के लिए ऊपर स्लाइड करें</string>
+    <string name="walkie_a11y_talk">बोलना शुरू करें</string>
+    <string name="walkie_a11y_send">भेजें</string>
+    <string name="walkie_you">आप</string>
+    <string name="walkie_a11y_channel">चैनल %1$s, %3$d में से %2$d</string>
+    <string name="walkie_a11y_next_channel">अगला चैनल</string>
+    <string name="walkie_a11y_previous_channel">पिछला चैनल</string>
+    <string name="walkie_alone_title">अभी कोई रेंज में नहीं है</string>
 </resources>
