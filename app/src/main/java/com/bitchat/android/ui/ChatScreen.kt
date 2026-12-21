@@ -143,17 +143,7 @@ fun ChatScreen(
 
     // Identity of the timeline on screen, derived exactly like displayMessages above. Drives the
     // per-conversation scroll position and animation state in MessagesList.
-    val conversationKey = when {
-        currentChannel != null -> "channel:$currentChannel"
-        else -> {
-            val locationChannel = selectedLocationChannel
-            if (locationChannel is com.bitchat.android.geohash.ChannelID.Location) {
-                "geo:${locationChannel.channel.geohash}"
-            } else {
-                "mesh"
-            }
-        }
-    }
+    val conversationKey = ChatState.conversationKeyFor(currentChannel, selectedLocationChannel)
 
     val composerKey = com.bitchat.android.ui.replies.timelineComposerKey(conversationKey)
     val replyTarget = replyTargets[composerKey]

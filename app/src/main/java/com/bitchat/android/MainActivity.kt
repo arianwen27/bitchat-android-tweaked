@@ -18,6 +18,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -382,10 +383,16 @@ class MainActivity : OrientationAwareActivity() {
                         }
 
                         entry<AboutRoute> {
+                            val aboutConversationKey by chatViewModel.currentConversationKey.collectAsStateWithLifecycle()
                             AboutSheet(
                                 isPresented = true,
                                 onDismiss = { navigator.remove(AboutRoute) },
-                                onShowDebug = { navigator.goTo(DebugSettingsRoute) }
+                                onShowDebug = { navigator.goTo(DebugSettingsRoute) },
+                                translationConversationKey = aboutConversationKey,
+                                onShowSpamReview = {
+                                    navigator.remove(AboutRoute)
+                                    chatViewModel.showSpamReview()
+                                }
                             )
                         }
 

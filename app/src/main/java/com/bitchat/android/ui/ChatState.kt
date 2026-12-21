@@ -366,4 +366,21 @@ class ChatState(
     fun setPrivateChatSheetPeer(peerID: String?) {
         _privateChatSheetPeer.value = peerID
     }
+
+    companion object {
+        /**
+         * Identity of the timeline on screen. Derived the same way everywhere — the chat screen's
+         * list, the view model, and settings sheets — so per-conversation settings such as the
+         * translation language match the conversation the user is actually reading.
+         */
+        fun conversationKeyFor(
+            currentChannel: String?,
+            locationChannel: com.bitchat.android.geohash.ChannelID?
+        ): String = when {
+            currentChannel != null -> "channel:$currentChannel"
+            locationChannel is com.bitchat.android.geohash.ChannelID.Location ->
+                "geo:${locationChannel.channel.geohash}"
+            else -> "mesh"
+        }
+    }
 }

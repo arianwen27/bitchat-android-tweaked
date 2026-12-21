@@ -549,7 +549,8 @@ class PlaceFeedManager internal constructor(
         nickname: String?,
         expiresAtSeconds: Long? = null,
         urgent: Boolean = false,
-        teleported: Boolean = _target.value?.isTeleported ?: false,
+        teleported: Boolean = if (PlaceFeedPreferences.hideTeleported.value) false
+            else _target.value?.isTeleported ?: false,
         replyTo: NostrProtocol.ThreadReference? = null,
         identityMode: PostingIdentityMode = PlaceFeedPreferences.postingIdentityMode.value,
         attachments: List<NostrProtocol.MediaAttachment> = emptyList(),

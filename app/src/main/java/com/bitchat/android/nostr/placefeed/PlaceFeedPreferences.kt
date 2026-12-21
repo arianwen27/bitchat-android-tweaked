@@ -19,6 +19,7 @@ object PlaceFeedPreferences {
     private const val KEY_IDENTITY_MODE = "identity_mode"
     private const val KEY_DEFAULT_EXPIRY = "default_expiry"
     private const val KEY_AUTO_LOAD_MEDIA = "auto_load_media"
+    private const val KEY_HIDE_TELEPORTED = "hide_teleported"
 
     private val _defaultSort = MutableStateFlow(PlaceFeedSort.LATEST)
     val defaultSort: StateFlow<PlaceFeedSort> = _defaultSort.asStateFlow()
@@ -39,6 +40,10 @@ object PlaceFeedPreferences {
     private val _autoLoadMedia = MutableStateFlow(false)
     val autoLoadMedia: StateFlow<Boolean> = _autoLoadMedia.asStateFlow()
 
+    /** When true, posts leave without the teleported marker and the app stops showing it. */
+    private val _hideTeleported = MutableStateFlow(false)
+    val hideTeleported: StateFlow<Boolean> = _hideTeleported.asStateFlow()
+
     @Volatile
     private var prefs: SharedPreferences? = null
 
@@ -51,6 +56,7 @@ object PlaceFeedPreferences {
         _postingIdentityMode.value = PostingIdentityMode.fromStorageKey(sp.getString(KEY_IDENTITY_MODE, null))
         _defaultExpiry.value = PostExpiry.fromStorageKey(sp.getString(KEY_DEFAULT_EXPIRY, null))
         _autoLoadMedia.value = sp.getBoolean(KEY_AUTO_LOAD_MEDIA, false)
+        _hideTeleported.value = sp.getBoolean(KEY_HIDE_TELEPORTED, false)
     }
 
     fun setDefaultSort(sort: PlaceFeedSort) {
@@ -83,6 +89,11 @@ object PlaceFeedPreferences {
         prefs?.edit()?.putBoolean(KEY_AUTO_LOAD_MEDIA, autoLoad)?.apply()
     }
 
+    fun setHideTeleported(hide: Boolean) {
+        _hideTeleported.value = hide
+        prefs?.edit()?.putBoolean(KEY_HIDE_TELEPORTED, hide)?.apply()
+    }
+
     /** Panic-wipe hook: restores safe defaults and clears persisted preferences. */
     fun clearAll() {
         _defaultSort.value = PlaceFeedSort.LATEST
@@ -91,6 +102,7 @@ object PlaceFeedPreferences {
         _postingIdentityMode.value = PostingIdentityMode.PLACE_PERSONA
         _defaultExpiry.value = PostExpiry.PERMANENT
         _autoLoadMedia.value = false
+        _hideTeleported.value = false
         prefs?.edit()?.clear()?.apply()
     }
 }

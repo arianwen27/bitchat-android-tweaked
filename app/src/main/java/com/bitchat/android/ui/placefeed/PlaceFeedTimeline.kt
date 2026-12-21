@@ -56,6 +56,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -84,6 +85,7 @@ import com.bitchat.android.nostr.placefeed.PlaceFeedPost
 import com.bitchat.android.nostr.placefeed.PlaceFeedSort
 import com.bitchat.android.nostr.placefeed.PlaceFeedState
 import com.bitchat.android.nostr.placefeed.PlaceFeedTarget
+import com.bitchat.android.nostr.placefeed.PlaceFeedPreferences
 import com.bitchat.android.ui.pressScaleClickable
 import com.bitchat.android.ui.theme.BitchatFontFamily
 import com.bitchat.android.ui.theme.BitchatMotion
@@ -428,6 +430,7 @@ private fun PlaceTitle(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val palette = LocalBitchatPalette.current
+    val hideTeleportedMarkers by PlaceFeedPreferences.hideTeleported.collectAsStateWithLifecycle()
     Row(
         modifier = Modifier
             .offset(x = -TitlePillBleed)
@@ -478,7 +481,7 @@ private fun PlaceTitle(
                     ?: stringResource(R.string.place_feed_scope_live)
                 else -> listOfNotNull(
                     place.locationName?.takeIf { it.isNotBlank() },
-                    stringResource(R.string.place_feed_scope_remote)
+                    if (hideTeleportedMarkers) null else stringResource(R.string.place_feed_scope_remote)
                 ).joinToString(" · ")
             }
             Text(

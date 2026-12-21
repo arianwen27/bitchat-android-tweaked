@@ -60,6 +60,9 @@ import dagger.Lazy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.random.Random
@@ -387,6 +390,17 @@ class ChatViewModel @Inject constructor(
     val legacyPrivateMediaConsent: StateFlow<LegacyPrivateMediaConsentRequest?> =
         mediaSendingManager.legacyPrivateMediaConsent
     val selectedLocationChannel: StateFlow<ChannelID?> = state.selectedLocationChannel
+    /**
+     * Identity of the conversation on screen, derived the same way as the chat screen's
+     * timeline key, so per-conversation settings (translation language and source) match
+     * what the user is actually reading.
+     */
+    val currentConversationKey: StateFlow<String> = combine(
+        state.currentChannel,
+        state.selectedLocationChannel
+    ) { channel, location ->
+        ChatState.conversationKeyFor(channel, location)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, "mesh")
     val isTeleported: StateFlow<Boolean> = state.isTeleported
     val geohashPeople: StateFlow<List<GeoPerson>> = state.geohashPeople
     val teleportedGeo: StateFlow<Set<String>> = state.teleportedGeo

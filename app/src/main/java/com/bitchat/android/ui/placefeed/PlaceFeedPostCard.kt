@@ -43,6 +43,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import java.util.Date
+import com.bitchat.android.translate.TranslationStore
+import com.bitchat.android.translate.TranslationState
+import com.bitchat.android.translate.TranslationPreferences
+import com.bitchat.android.translate.TranslationDisplayMode
+import com.bitchat.android.model.BitchatMessage
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -57,6 +64,7 @@ import com.bitchat.android.model.MessageReactionCodec
 import com.bitchat.android.nostr.NostrProtocol
 import com.bitchat.android.nostr.placefeed.PlaceFeedAuthorTrust
 import com.bitchat.android.nostr.placefeed.PlaceFeedMediaService
+import com.bitchat.android.nostr.placefeed.PlaceFeedPreferences
 import com.bitchat.android.nostr.placefeed.PlaceFeedPost
 import com.bitchat.android.nostr.placefeed.PlaceFeedReaction
 import com.bitchat.android.ui.pressScaleClickable
@@ -213,8 +221,9 @@ internal fun PlaceFeedAuthorLine(
 private fun PlaceFeedTagRow(post: PlaceFeedPost, meta: PlaceFeedPostMeta, nowSeconds: Long) {
     val colorScheme = MaterialTheme.colorScheme
     val palette = LocalBitchatPalette.current
+    val hideTeleported by PlaceFeedPreferences.hideTeleported.collectAsStateWithLifecycle()
     val showParent = meta.parentAuthor != null
-    val hasTags = post.isUrgent || post.hasVerifiedPoW || post.isTeleported ||
+    val hasTags = post.isUrgent || post.hasVerifiedPoW || (post.isTeleported && !hideTeleported) ||
         post.expiresAtSeconds != null || meta.isOwn || showParent
     if (!hasTags) return
     FlowRow(
@@ -239,7 +248,7 @@ private fun PlaceFeedTagRow(post: PlaceFeedPost, meta: PlaceFeedPostMeta, nowSec
                 color = colorScheme.primary
             )
         }
-        if (post.isTeleported) {
+        if (post.isTeleported && !hideTeleported) {
             PlaceFeedTag(text = stringResource(R.string.place_feed_tag_teleported), color = palette.accentPurple)
         }
         post.expiresAtSeconds?.let { expiresAt ->
@@ -326,19 +335,60 @@ private fun PlaceFeedMenuItem(text: String, destructive: Boolean = false, onClic
     )
 }
 
-/** Post text plus its photos. */
+/** Post text plus its photos, translated when auto-translation covers this place. */
 @Composable
 internal fun PlaceFeedPostBody(
     post: PlaceFeedPost,
     autoLoadMedia: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val translationEnabled by TranslationPreferences.enabled.collectAsStateWithLifecycle()
+    val translationDisplay by TranslationPreferences.displayMode.collectAsStateWithLifecycle()
+    val translationRecords by TranslationStore.snapshot.collectAsStateWithLifecycle()
+    val conversationLangs by TranslationPreferences.conversationLangs.collectAsStateWithLifecycle()
+    val globalTargetLang by TranslationPreferences.targetLang.collectAsStateWithLifecycle()
+    val conversationKey = "geo:${post.geohash}"
+    val targetLang = remember(post.geohash, conversationLangs, globalTargetLang) {
+        TranslationPreferences.languageFor(conversationKey)
+    }
+
+    // Each visible card queues its own translation; the store serialises engine calls and
+    // deduplicates by message id, so scrolling never refetches what is already cached.
+    LaunchedEffect(post.id, post.content, targetLang, translationEnabled) {
+        if (!translationEnabled) return@LaunchedEffect
+        TranslationStore.request(
+            BitchatMessage(
+                id = post.id,
+                sender = post.displayName,
+                content = post.content,
+                timestamp = Date(post.createdAtSeconds * 1000L)
+            ),
+            targetLang,
+            conversationKey
+        )
+    }
+
+    val record = translationRecords[post.id]?.takeIf { it.targetLang == targetLang }
+    val translated = (record?.state as? TranslationState.Ready)?.text
+    val replaceBody = translated != null && translationDisplay == TranslationDisplayMode.Replace
+    val showTranslationBelow = translated != null && translationDisplay == TranslationDisplayMode.Below
+
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (post.content.isNotBlank()) {
             Text(
-                text = post.content,
+                text = if (replaceBody) translated ?: post.content else post.content,
                 style = ChatVisualTokens.MessageBodyStyle,
                 color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        if (showTranslationBelow) {
+            Text(
+                text = translated.orEmpty(),
+                fontFamily = BitchatFontFamily,
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = 18.sp,
+                modifier = Modifier.fillMaxWidth()
             )
         }
         post.attachments.forEach { attachment ->
