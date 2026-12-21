@@ -2,6 +2,7 @@ package com.bitchat.android.nostr
 
 import android.app.Application
 import android.util.Log
+import com.bitchat.android.nostr.placefeed.PlaceFeedPreferences
 import com.bitchat.android.model.BitchatMessage
 import com.bitchat.android.spam.SpamFilter
 import com.bitchat.android.spam.SpamShieldService
@@ -105,7 +106,7 @@ class GeohashMessageHandler(
                 repo.recordActivity(subscribedGeohash, event)
                 
                 event.tags.find { it.size >= 2 && it[0] == "n" }?.let { repo.cacheNickname(pubkey, it[1]) }
-                event.tags.find { it.size >= 2 && it[0] == "t" && it[1] == "teleport" }?.let { repo.markTeleported(pubkey) }
+                event.tags.find { it.size >= 2 && it[0] == "t" && it[1] == "teleport" }?.let { if (!PlaceFeedPreferences.hideTeleported.value) repo.markTeleported(pubkey) }
                 // Register a geohash DM alias for this participant so MessageRouter can route DMs via Nostr
                 try {
                     com.bitchat.android.nostr.GeohashAliasRegistry.put("nostr_${pubkey.take(16)}", pubkey)

@@ -201,7 +201,8 @@ class GeohashSession @Inject constructor(
                     forGeohash = channel.geohash,
                     context = application
                 )
-                val teleported = locationChannelManager?.teleported?.value ?: state.isTeleported.value
+                val teleported = (locationChannelManager?.teleported?.value ?: state.isTeleported.value) &&
+                    !PlaceFeedPreferences.hideTeleported.value
                 val event = NostrProtocol.createEphemeralGeohashEvent(
                     content,
                     channel.geohash,
@@ -430,7 +431,8 @@ class GeohashSession @Inject constructor(
                 } catch (_: Exception) { }
 
                 val targetGeohash = channel.channel.geohash
-                val teleported = locationChannelManager?.teleported?.value ?: state.isTeleported.value
+                val teleported = (locationChannelManager?.teleported?.value ?: state.isTeleported.value) &&
+                    !PlaceFeedPreferences.hideTeleported.value
                 val cachedIdentity = NostrIdentityBridge.getCachedIdentity(targetGeohash)
                 if (cachedIdentity != null) {
                     if (teleported) repo.markTeleported(cachedIdentity.publicKeyHex)

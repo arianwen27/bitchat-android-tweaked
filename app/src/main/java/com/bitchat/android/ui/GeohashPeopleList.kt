@@ -16,6 +16,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bitchat.android.nostr.placefeed.PlaceFeedPreferences
 import com.bitchat.android.ui.theme.BitchatFontFamily
 import com.bitchat.android.ui.theme.colorForPeer
 import com.bitchat.android.R
@@ -43,6 +44,7 @@ fun GeohashPeopleList(
     val selectedLocationChannel by viewModel.selectedLocationChannel.collectAsStateWithLifecycle()
     val isTeleported by viewModel.isTeleported.collectAsStateWithLifecycle()
     val teleportedGeo by viewModel.teleportedGeo.collectAsStateWithLifecycle()
+    val hideTeleported by PlaceFeedPreferences.hideTeleported.collectAsStateWithLifecycle()
     val nickname by viewModel.nickname.collectAsStateWithLifecycle()
     val unreadPrivateMessages by viewModel.unreadPrivateMessages.collectAsStateWithLifecycle()
 
@@ -108,12 +110,12 @@ fun GeohashPeopleList(
             alias in excludedIdentityAliases
         }
     }
-    val sections = remember(visiblePeople, myHex, isTeleported, teleportedGeo) {
+    val sections = remember(visiblePeople, myHex, isTeleported, teleportedGeo, hideTeleported) {
         sectionGeohashPeople(
             people = visiblePeople,
             myId = myHex,
-            selfIsTeleported = isTeleported,
-            teleportedIds = teleportedGeo
+            selfIsTeleported = isTeleported && !hideTeleported,
+            teleportedIds = if (hideTeleported) emptySet() else teleportedGeo
         )
     }
     val displayedPeople = remember(sections) {
@@ -157,7 +159,7 @@ fun GeohashPeopleList(
             fun personRow(person: GeoPerson) {
                 val isMe = myHex != null && person.id.equals(myHex, ignoreCase = true)
                 val personIsTeleported = if (isMe) {
-                    isTeleported
+                    isTeleported && !hideTeleported
                 } else {
                     person.id.lowercase(Locale.ROOT) in teleportedPersonIds
                 }
