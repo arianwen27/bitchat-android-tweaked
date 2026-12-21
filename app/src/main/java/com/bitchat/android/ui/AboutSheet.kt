@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
@@ -79,6 +80,7 @@ import com.bitchat.android.net.TorMode
 import com.bitchat.android.net.TorPreferenceManager
 import com.bitchat.android.nostr.NostrProofOfWork
 import com.bitchat.android.nostr.PoWPreferenceManager
+import com.bitchat.android.nostr.placefeed.PlaceFeedPreferences
 import com.bitchat.android.spam.SpamFilterPreferences
 import com.bitchat.android.ui.theme.BitchatMotion
 import com.bitchat.android.ui.theme.LocalBitchatPalette
@@ -519,6 +521,7 @@ fun AboutSheet(
                         val powEnabled by PoWPreferenceManager.powEnabled.collectAsState()
                         val powDifficulty by PoWPreferenceManager.powDifficulty.collectAsState()
                         val spamFilterEnabled by SpamFilterPreferences.enabled.collectAsState()
+                        val hideTeleported by PlaceFeedPreferences.hideTeleported.collectAsStateWithLifecycle()
                         var backgroundEnabled by remember { mutableStateOf(com.bitchat.android.service.MeshServicePreferences.isBackgroundEnabled(true)) }
                         var liveVoiceEnabled by remember {
                             mutableStateOf(com.bitchat.android.features.voice.LiveVoicePreferences.isEnabled(context))
@@ -684,6 +687,22 @@ fun AboutSheet(
                                     HorizontalDivider(
                                         modifier = Modifier.padding(start = 56.dp),
                                         color = colorScheme.outline.copy(alpha = 0.12f)
+                                    )
+
+                                    // Hide teleported markers applies app-wide (Place Feed and
+                                    // geochats), so it lives with the other general settings.
+                                    SettingsToggleRow(
+                                        icon = Icons.Filled.LocationOff,
+                                        title = stringResource(R.string.about_hide_teleported),
+                                        subtitle = stringResource(R.string.about_hide_teleported_desc),
+                                        checked = hideTeleported,
+                                        onCheckedChange = { PlaceFeedPreferences.setHideTeleported(it) }
+                                    )
+
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(start = 54.dp),
+                                        thickness = 1.dp,
+                                        color = colorScheme.outlineVariant
                                     )
 
                                     // === Prepare App for Sharing Section ===

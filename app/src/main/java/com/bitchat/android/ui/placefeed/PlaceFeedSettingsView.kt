@@ -110,7 +110,6 @@ internal fun PlaceFeedSettingsView(
     val defaultSort by PlaceFeedPreferences.defaultSort.collectAsStateWithLifecycle()
     val defaultFilter by PlaceFeedPreferences.defaultFilter.collectAsStateWithLifecycle()
     val autoLoadMedia by PlaceFeedPreferences.autoLoadMedia.collectAsStateWithLifecycle()
-    val hideTeleported by PlaceFeedPreferences.hideTeleported.collectAsStateWithLifecycle()
     val powEnabled by PoWPreferenceManager.powEnabled.collectAsStateWithLifecycle()
     val powDifficulty by PoWPreferenceManager.powDifficulty.collectAsStateWithLifecycle()
     val torStatus by remember { ArtiTorManager.getInstance() }.statusFlow.collectAsStateWithLifecycle()
@@ -202,14 +201,6 @@ internal fun PlaceFeedSettingsView(
                             onIncludeNeighborsChanged()
                         }
                     )
-                    ToggleRow(
-                        title = stringResource(R.string.place_feed_settings_hide_teleported),
-                        subtitle = stringResource(R.string.place_feed_settings_hide_teleported_desc),
-                        iconRes = R.drawable.ic_spec_eye_off,
-                        checked = hideTeleported,
-                        onCheckedChange = { PlaceFeedPreferences.setHideTeleported(it) }
-                    )
-                    SheetCardDivider()
                     SheetCardDivider()
                     ChoiceBlock(title = stringResource(R.string.place_feed_settings_default_sort)) {
                         PlaceFeedChoiceBar(
