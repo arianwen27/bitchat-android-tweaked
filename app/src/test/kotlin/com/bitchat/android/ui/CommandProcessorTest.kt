@@ -40,6 +40,8 @@ import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import java.util.Date
 import com.bitchat.android.services.DataManager
+import com.bitchat.android.spam.SpamShieldPreferences
+import com.bitchat.android.spam.SpamShieldService
 
 @RunWith(RobolectricTestRunner::class)
 class CommandProcessorTest {
@@ -64,6 +66,8 @@ class CommandProcessorTest {
 
   @Before
   fun setup() {
+    SpamShieldService.reset()
+    SpamShieldPreferences.resetForTesting()
     AppStateStore.clear()
     commandProcessor = CommandProcessor(
       state = chatState,
@@ -82,6 +86,8 @@ class CommandProcessorTest {
 
   @After
   fun tearDown() {
+    SpamShieldService.reset()
+    SpamShieldPreferences.resetForTesting()
     MessageRouter.resetForTesting()
     MessageRouter.disableSchedulerForTesting = false
     GeohashConversationRegistry.clear()
