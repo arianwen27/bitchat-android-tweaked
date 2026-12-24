@@ -821,24 +821,17 @@ class MessageHandler(private val myPeerID: String, private val appContext: andro
                 if (!changed) return
 
                 val rel = com.bitchat.android.favorites.FavoritesPersistenceService.shared.getFavoriteStatus(noiseKey)
-                val notice = control.notice(peerInfo.nickname, weFavoriteThem = rel?.isFavorite == true)
-                val sys = com.bitchat.android.model.BitchatMessage(
-                    sender = "system",
-                    content = notice,
-                    timestamp = java.util.Date(),
-                    isRelay = false
-                )
+                val notice = delegate?.favoriteNotice(control, peerInfo.nickname, weFavoriteThem = rel?.isFavorite == true)
+                    ?: return
+                val sys = com.bitchat.android.model.BitchatMessage.appNotice(notice)
                 delegate?.onMessageReceived(sys)
 
                 // Mirror the notice into the private conversation so it's visible while chatting
                 try {
                     val conversationID = com.bitchat.android.services.ContactDirectory
                         .canonicalConversationId(fromPeerID)
-                    val sysPrivate = com.bitchat.android.model.BitchatMessage(
-                        sender = "system",
+                    val sysPrivate = com.bitchat.android.model.BitchatMessage.appNotice(
                         content = notice,
-                        timestamp = java.util.Date(),
-                        isRelay = false,
                         isPrivate = true,
                         senderPeerID = conversationID
                     )
@@ -943,4 +936,7 @@ interface MessageHandlerDelegate {
     ) {}
     fun onGroupMessageReceived(payload: ByteArray, timestampMs: Long) {}
     fun onPeerFavoritedUs(conversationID: String, senderNickname: String, isMutual: Boolean) {}
+    /** The chat line that says [peerName] favorited us, or no longer does. */
+    fun favoriteNotice(control: FavoriteControlMessage, peerName: String, weFavoriteThem: Boolean): String =
+        control.notice(peerName, weFavoriteThem)
 }

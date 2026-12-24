@@ -1,5 +1,7 @@
 package com.bitchat.android.ui
 
+import androidx.activity.compose.LocalActivity
+import com.bitchat.android.ui.media.VoiceNotePlayback
 import com.bitchat.android.ui.replies.SwipeToReply
 import androidx.compose.runtime.snapshots.Snapshot
 import com.bitchat.android.core.ui.component.paper.PaperMenuAction
@@ -60,7 +62,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -90,6 +91,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
@@ -114,8 +116,8 @@ import com.bitchat.android.model.BitchatMessage
 import com.bitchat.android.model.BitchatMessageType
 import com.bitchat.android.model.remoteMedia
 import com.bitchat.android.model.DeliveryStatus
+import com.bitchat.android.model.MessageAuthor
 import com.bitchat.android.model.MessageReaction
-import com.bitchat.android.model.OwnMessages
 import com.bitchat.android.model.ReactionAggregator
 import com.bitchat.android.spam.SpamFilter
 import com.bitchat.android.spam.SpamVerdict
@@ -290,6 +292,29 @@ internal fun buildImageGalleryPaths(messages: List<BitchatMessage>): List<String
         }
     }
 
+/** Silences a voice note once its conversation is left, or the message itself is gone. */
+@Composable
+private fun VoiceNotesStayInConversation(conversationKey: Any?, messages: List<BitchatMessage>) {
+    val context = LocalContext.current
+    val playback = remember(context) { VoiceNotePlayback.getInstance(context) }
+    val activity = LocalActivity.current
+    // Two conversations can be on screen, one below a sheet, so only the note's own may stop it.
+    val playing = playback.playing
+    var ownNote by remember(conversationKey) { mutableStateOf<String?>(null) }
+    DisposableEffect(playback, conversationKey) {
+        playback.retryUnplayable()
+        onDispose {
+            if (activity?.isChangingConfigurations != true && playback.playing == ownNote) playback.pause()
+        }
+    }
+    LaunchedEffect(conversationKey, messages, playing) {
+        val isHere = playing != null &&
+            messages.any { it.type == BitchatMessageType.Audio && it.content.trim() == playing }
+        if (isHere) ownNote = playing
+        else if (playing != null && playing == ownNote) playback.forget(playing)
+    }
+}
+
 @Composable
 fun MessagesList(
     /** The conversation as stored, reaction messages included. */
@@ -320,15 +345,16 @@ fun MessagesList(
     isGroupConversation: Boolean = false,
     forceScrollToBottom: Boolean = false,
     onScrolledUpChanged: ((Boolean) -> Unit)? = null,
+    /** How many messages came in below the newest one the reader has had on screen. */
+    onUnseenCountChanged: ((Int) -> Unit)? = null,
     onNicknameClick: ((String) -> Unit)? = null,
-    onMessageLongPress: ((BitchatMessage) -> Unit)? = null,
     onCancelTransfer: ((BitchatMessage) -> Unit)? = null,
     /** Sends one of the user's own failed messages again. */
     onRetryFailed: ((BitchatMessage) -> Unit)? = null,
     onImageClick: ((String, List<String>, Int) -> Unit)? = null,
     /**
-     * Opened by a long press on a person's message, in place of [onMessageLongPress]. The caller
-     * draws it with [com.bitchat.android.ui.reactions.ReactionPickerHost].
+     * Opened by a long press on a message or a status line. The caller draws it with
+     * [com.bitchat.android.ui.reactions.ReactionPickerHost].
      */
     reactionPicker: ReactionPickerState? = null,
     onToggleReaction: ((BitchatMessage, String) -> Unit)? = null,
@@ -340,15 +366,11 @@ fun MessagesList(
     // Reactions travel as messages; only the messages people wrote are shown as rows.
     val myPeerID = meshService.myPeerID
     val reactionAggregator = remember(conversationKey) { ReactionAggregator() }
-    val shown = remember(
-        reactionAggregator, timeline, myPeerID, currentUserNickname, isGroupConversation
-    ) {
-        // Group members can share a nickname, so only the peer ID marks this user's own messages.
-        val ownNickname = currentUserNickname.takeUnless { isGroupConversation }
+    val shown = remember(reactionAggregator, timeline, myPeerID, isGroupConversation) {
         reactionAggregator.timeline(
             timeline,
-            OwnMessages.matcher(myPeerID, ownNickname),
-            isGroupConversation
+            isOwn = { it.isFromSelf(myPeerID) },
+            isGroup = isGroupConversation
         )
     }
     val messages = shown.messages
@@ -362,6 +384,8 @@ fun MessagesList(
             onDispose { reactionPicker.dismiss() }
         }
     }
+
+    VoiceNotesStayInConversation(conversationKey, messages)
 
     val resolvedMentionPeerIdentities = mentionPeerIdentities
         ?: rememberMentionPeerIdentities(messages, conversationKey = conversationKey)
@@ -464,6 +488,19 @@ fun MessagesList(
         }
     }
     
+    // Saved like the scroll position, so what came in while another screen was open counts too.
+    var lastSeenID by rememberSaveable(conversationKey) { mutableStateOf<String?>(null) }
+    val countedMessages = remember(conversationKey) { arrayOf(emptyList<BitchatMessage>()) }
+    LaunchedEffect(conversationKey, messages, firstVisibleAnchorKey) {
+        lastSeenID = lastSeenStillThere(before = countedMessages[0], now = messages, lastSeenID)
+        countedMessages[0] = messages
+        val newestOnScreen = firstVisibleAnchorKey as? String
+        if (newestOnScreen != null && isNewer(messages, newestOnScreen, lastSeenID)) lastSeenID = newestOnScreen
+        onUnseenCountChanged?.invoke(
+            countUnseenBelow(messages, lastSeenID) { it.isFromSelf(myPeerID) }
+        )
+    }
+
     // Force scroll to bottom only when explicitly toggled after mount (never on initial remount).
     LaunchedEffect(forceScrollToBottom) {
         if (forceScrollToBottom != lastHandledForceScroll) {
@@ -488,7 +525,6 @@ fun MessagesList(
     IncomingMessageAccessibilityAnnouncer(
         messages = messages,
         enteringIds = enteringIds,
-        currentUserNickname = currentUserNickname,
         myPeerId = myPeerID,
         enabled = followIncomingMessages,
     )
@@ -738,15 +774,13 @@ fun MessagesList(
                     topSpacing = topSpacing,
                     onNicknameClick = onNicknameClick,
                     // Null where nothing would open: a press that knocks must lead somewhere.
-                    onMessageLongPress = if (reactionPicker != null && message.sender != "system") {
+                    onMessageLongPress = reactionPicker?.let { picker ->
                         { pressed ->
-                            reactionPicker.open(
+                            picker.open(
                                 message = pressed,
-                                alignEnd = pressed.isFromSelf(currentUserNickname, myPeerID)
+                                alignEnd = pressed.isFromSelf(myPeerID)
                             )
                         }
-                    } else {
-                        onMessageLongPress
                     },
                     onCancelTransfer = onCancelTransfer,
                     onRetryFailed = onRetryFailed,
@@ -1004,7 +1038,6 @@ private fun MessageTextWithClickableNicknames(
     if (message.remoteMedia != null) {
         com.bitchat.android.ui.media.RemoteMediaMessageItem(
             message = message,
-            currentUserNickname = currentUserNickname,
             myPeerID = meshService.myPeerID,
             timeFormatter = timeFormatter,
             showSender = showSender,
@@ -1020,7 +1053,6 @@ private fun MessageTextWithClickableNicknames(
         com.bitchat.android.ui.media.ImageMessageItem(
             message = message,
             messages = messages,
-            currentUserNickname = currentUserNickname,
             meshService = meshService,
             timeFormatter = timeFormatter,
             showSender = showSender,
@@ -1038,7 +1070,6 @@ private fun MessageTextWithClickableNicknames(
     if (message.type == BitchatMessageType.Audio) {
         com.bitchat.android.ui.media.AudioMessageItem(
             message = message,
-            currentUserNickname = currentUserNickname,
             meshService = meshService,
             timeFormatter = timeFormatter,
             showSender = showSender,
@@ -1054,7 +1085,6 @@ private fun MessageTextWithClickableNicknames(
     if (message.type == BitchatMessageType.File) {
         com.bitchat.android.ui.media.PaperFileMessage(
             message = message,
-            currentUserNickname = currentUserNickname,
             myPeerID = meshService.myPeerID,
             showSender = showSender,
             timeFormatter = timeFormatter,
@@ -1069,7 +1099,7 @@ private fun MessageTextWithClickableNicknames(
     val cashuTokens = remember(message.content) {
         CashuTokenDecoder.extractTokens(message.content)
     }
-    if (cashuTokens.isNotEmpty() && message.sender != "system") {
+    if (cashuTokens.isNotEmpty() && !message.isAppNotice) {
         CashuMessageContent(
             message = message,
             tokens = cashuTokens,
@@ -1091,7 +1121,7 @@ private fun MessageTextWithClickableNicknames(
     val actionLine = remember(message) {
         actionLineOf(message).takeUnless { message.deliveryStatus is DeliveryStatus.Failed }
     }
-    if (message.sender == "system" || actionLine != null) {
+    if (message.isAppNotice || actionLine != null) {
         PaperSystemLine(
             message = message,
             text = actionLine ?: message.content,
@@ -1135,16 +1165,16 @@ internal fun TextMessageLayout(
     val displayMessage = remember(message, bodyContent) {
         if (bodyContent == message.content) message else message.copy(content = bodyContent)
     }
-    val isSelf = message.isFromSelf(currentUserNickname, myPeerId)
+    val isSelf = message.isFromSelf(myPeerId)
     val quoteBlock: (@Composable () -> Unit)? = shownQuote?.let { shown ->
         {
             val quoted = shown.quoted
             QuotedMessagePreview(
                 quote = shown.quote,
                 accent = quoteAccentColor(
-                    quotedSender = shown.quote.quotedSender,
                     quoted = quoted,
-                    isOwnName = quoted?.isFromSelf(currentUserNickname, myPeerId)
+                    // Of a message that is not here, only the name in the quote is known.
+                    isOwn = quoted?.isFromSelf(myPeerId)
                         ?: shown.quote.quotedSender.equals(currentUserNickname, ignoreCase = true)
                 ),
                 onClick = onQuoteClick,
@@ -1217,7 +1247,6 @@ private fun PaperTextMessage(
     val hasBody = bodyText.isNotBlank()
     PaperMessageFrame(
         message = message,
-        currentUserNickname = currentUserNickname,
         myPeerID = myPeerID,
         showSender = showSender,
         timeFormatter = timeFormatter,
@@ -1297,7 +1326,7 @@ private fun CashuMessageContent(
             .replace(token, "")
     }.trim()
     val myPeerId = meshService.myPeerID
-    val isSelf = message.isFromSelf(currentUserNickname, myPeerId)
+    val isSelf = message.isFromSelf(myPeerId)
     val displayMessage = remember(message, remainingText) { message.copy(content = remainingText) }
     val quoteBlock: (@Composable () -> Unit)? = shownQuote?.let { shown ->
         {
@@ -1305,9 +1334,9 @@ private fun CashuMessageContent(
             QuotedMessagePreview(
                 quote = shown.quote,
                 accent = quoteAccentColor(
-                    quotedSender = shown.quote.quotedSender,
                     quoted = quoted,
-                    isOwnName = quoted?.isFromSelf(currentUserNickname, myPeerId)
+                    // Of a message that is not here, only the name in the quote is known.
+                    isOwn = quoted?.isFromSelf(myPeerId)
                         ?: shown.quote.quotedSender.equals(currentUserNickname, ignoreCase = true)
                 ),
                 onClick = onQuoteClick,
@@ -1585,22 +1614,15 @@ internal fun openInCashuWallet(token: String, startActivity: (Intent) -> Unit): 
 }
 
 /**
- * Per-check target colours for the delivery marker.
- *
- * Both checks always render — grey (disabled) until an acknowledgement turns them on — so a
- * status change recolours in place and never reflows text around it. Read receipts use the
- * app's primary green rather than a separate accent. [status] == null yields the all-grey
- * baseline used while a message, or the file it carries, is still being sent.
+ * The mark of a delivery state. Each has a shape of its own, so that it reads without its colour:
+ * a clock while the message is on its way out, one check once it left, two once it arrived. Read
+ * is the only one in colour. [DeliveryStatus.Failed] has a label of its own in the transcript.
  */
-private fun deliveryCheckColors(status: DeliveryStatus?, colorScheme: ColorScheme): Pair<Color, Color> {
-    val grey = colorScheme.onSurface.copy(alpha = 0.35f)
-    val green = colorScheme.secondary
-    return when (status) {
-        is DeliveryStatus.Read -> green to green
-        is DeliveryStatus.Delivered -> green to grey
-        is DeliveryStatus.Failed -> colorScheme.error to colorScheme.error
-        else -> grey to grey
-    }
+private fun deliveryIcon(status: DeliveryStatus): ImageVector = when (status) {
+    is DeliveryStatus.Read, is DeliveryStatus.Delivered -> PaperIcons.CheckCheck
+    is DeliveryStatus.Sent -> PaperIcons.Check
+    is DeliveryStatus.Failed -> PaperIcons.CircleAlert
+    is DeliveryStatus.Sending, is DeliveryStatus.PartiallyDelivered -> PaperIcons.Clock
 }
 
 /** Acknowledgement progress ordering, used to fire the pop only when the state advances. */
@@ -1641,13 +1663,12 @@ private fun deliveryStatusDescription(status: DeliveryStatus): String {
 internal fun selectIncomingAnnouncementTarget(
     messages: List<BitchatMessage>,
     enteringIds: Set<String>,
-    currentUserNickname: String,
     myPeerId: String,
 ): BitchatMessage? {
     if (enteringIds.isEmpty()) return null
     return messages
         .asReversed()
-        .filter { it.id in enteringIds && !it.isFromSelf(currentUserNickname, myPeerId) }
+        .filter { it.id in enteringIds && !it.isFromSelf(myPeerId) }
         .maxByOrNull { it.timestamp.time }
 }
 
@@ -1655,17 +1676,15 @@ internal fun selectIncomingAnnouncementTarget(
 private fun IncomingMessageAccessibilityAnnouncer(
     messages: List<BitchatMessage>,
     enteringIds: Set<String>,
-    currentUserNickname: String,
     myPeerId: String,
     enabled: Boolean,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
-    val target = remember(messages, enteringIds, currentUserNickname, myPeerId) {
+    val target = remember(messages, enteringIds, myPeerId) {
         selectIncomingAnnouncementTarget(
             messages = messages,
             enteringIds = enteringIds,
-            currentUserNickname = currentUserNickname,
             myPeerId = myPeerId,
         )
     }
@@ -1724,17 +1743,15 @@ private fun getStringOrFallback(
 @Composable
 fun DeliveryStatusIcon(status: DeliveryStatus) {
     val statusDescription = deliveryStatusDescription(status)
-    val colorScheme = MaterialTheme.colorScheme
-    val (firstTarget, secondTarget) = deliveryCheckColors(status, colorScheme)
-    val first by animatePaperColorAsState(
-        targetValue = firstTarget,
+    val palette = LocalPaperPalette.current
+    val color by animatePaperColorAsState(
+        targetValue = when (status) {
+            is DeliveryStatus.Read -> palette.accentGreen
+            is DeliveryStatus.Failed -> palette.accentRed
+            else -> palette.inkFaint
+        },
         animationSpec = tween(BitchatMotion.QUICK_MS),
-        label = "firstCheckColor",
-    )
-    val second by animatePaperColorAsState(
-        targetValue = secondTarget,
-        animationSpec = tween(BitchatMotion.QUICK_MS),
-        label = "secondCheckColor",
+        label = "deliveryColor",
     )
 
     // Snappy micro pop when the state advances to (more) acknowledged while on screen. Keyed on
@@ -1753,23 +1770,26 @@ fun DeliveryStatusIcon(status: DeliveryStatus) {
         }
     }
 
-    // Two glyphs, so a colour change only redraws them instead of laying out new text each frame.
-    Row(
+    Icon(
+        imageVector = deliveryIcon(status),
+        contentDescription = null,
+        tint = color,
         modifier = Modifier
             .clearAndSetSemantics { contentDescription = statusDescription }
+            // Grows with the time beside it. All states are equally wide, so a change moves nothing.
+            .size(with(LocalDensity.current) { DeliveryIconSize.toDp() })
             .graphicsLayer {
                 scaleX = scale.value
                 scaleY = scale.value
             },
-    ) {
-        Text(text = "✓", fontSize = 10.sp, fontWeight = FontWeight.Normal, color = first)
-        Text(text = "✓", fontSize = 10.sp, fontWeight = FontWeight.Normal, color = second)
-    }
+    )
 }
+
+private val DeliveryIconSize = 15.sp
 
 /** Rows of one kind share a layout, so the list can reuse a scrolled-off row for the next. */
 private fun messageRowContentType(message: BitchatMessage): Any =
-    if (message.sender == "system") "system" else message.type
+    if (message.isAppNotice) MessageAuthor.App else message.type
 
 /**
  * The caller's padding plus the transcript's own. Wider side gutters than the old 12.dp: the

@@ -264,6 +264,9 @@ private fun GeohashPersonRow(
     // The identity hue lives on the avatar; the name stays ink so it reads first. Orange is self.
     val color = if (isMe) palette.accentOrange
     else colorForPeer(viewModel.peerIdentityForNostrPubkey(person.id), palette)
+    val draft = if (isMe) "" else {
+        rememberConversationDraft(viewModel, "nostr_${person.id.take(16)}")
+    }
     NetworkRow(
         avatar = {
             PeerAvatar(
@@ -285,7 +288,8 @@ private fun GeohashPersonRow(
                 }
             )
         },
-        onClick = onClick
+        onClick = onClick,
+        details = if (draft.isEmpty()) null else ({ DraftPreview(draft) })
     ) {
         NetworkName(
             name = truncateNickname(name),

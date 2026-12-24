@@ -18,9 +18,6 @@ import com.bitchat.android.translate.TranslationPreferences
 import com.bitchat.android.core.ui.component.paper.PaperIcons
 // [Goose] Bridge file share events to ViewModel via dispatcher is installed in ChatScreen composition
 
-// [Goose] Installing FileShareDispatcher handler in ChatScreen to forward file sends to ViewModel
-
-
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -44,10 +41,17 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import com.bitchat.android.R
 import com.bitchat.android.geohash.ChannelID
-import com.bitchat.android.ui.media.FullScreenImageViewer
+import com.bitchat.android.core.ui.component.button.QuickTaps
+import com.bitchat.android.core.ui.component.paper.PaperButton
+import com.bitchat.android.core.ui.component.paper.PaperButtonStyle
+import com.bitchat.android.ui.media.FullScreenPhotoViewer
+import com.bitchat.android.ui.media.ViewerPhoto
+import com.bitchat.android.ui.media.viewerPhotosOf
+import com.bitchat.android.ui.media.rememberAttachmentPicker
 import com.bitchat.android.ui.theme.BitchatMotion
 import com.bitchat.android.ui.reactions.ReactionPickerHost
 import com.bitchat.android.ui.reactions.rememberReactionPickerState
@@ -70,8 +74,10 @@ fun ChatScreen(
     onOpenProfile: () -> Unit = {},
     onOpenLocationChannels: () -> Unit = {},
     onOpenWalkieTalkie: () -> Unit = {},
-    onOpenChatUser: (nickname: String, messageID: String?) -> Unit = { _, _ -> },
-    onRequestPanicConfirmation: () -> Unit = {},
+    /** Opens the profile of whoever wrote a message. */
+    onOpenPerson: (conversationID: String) -> Unit = {},
+    /** Three quick taps on our avatar ask to erase everything. */
+    avatarTaps: QuickTaps = remember { QuickTaps() },
     composerResetGeneration: Int = 0
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -80,7 +86,6 @@ fun ChatScreen(
     val peerNicknames by viewModel.peerNicknames.collectAsStateWithLifecycle()
     val geohashPeople by viewModel.geohashPeople.collectAsStateWithLifecycle()
     val nickname by viewModel.nickname.collectAsStateWithLifecycle()
-    val selectedPrivatePeer by viewModel.selectedPrivateChatPeer.collectAsStateWithLifecycle()
     val currentChannel by viewModel.currentChannel.collectAsStateWithLifecycle()
     val joinedChannels by viewModel.joinedChannels.collectAsStateWithLifecycle()
     val hasUnreadChannels by viewModel.unreadChannelMessages.collectAsStateWithLifecycle()
@@ -89,31 +94,24 @@ fun ChatScreen(
     val channelMessages by viewModel.channelMessages.collectAsStateWithLifecycle()
     val privateChatSheetPeer by viewModel.privateChatSheetPeer.collectAsStateWithLifecycle()
 
-    var messageText by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue(""))
-    }
+    val sessionDrafts = viewModel.timelineDrafts
+    val drafts = rememberSaveable(saver = sessionDrafts.saver()) { sessionDrafts }
     var lastComposerResetGeneration by rememberSaveable { mutableIntStateOf(composerResetGeneration) }
     if (composerResetGeneration != lastComposerResetGeneration) {
         lastComposerResetGeneration = composerResetGeneration
-        messageText = TextFieldValue("")
+        drafts.clear()
     }
     var showFullScreenImageViewer by remember { mutableStateOf(false) }
-    var viewerImagePaths by remember { mutableStateOf(emptyList<String>()) }
+    var viewerPhotos by remember { mutableStateOf(emptyList<ViewerPhoto>()) }
     var initialViewerIndex by remember { mutableStateOf(0) }
     var forceScrollToBottom by remember { mutableStateOf(false) }
     var isScrolledUp by remember { mutableStateOf(false) }
+    var unseenCount by remember { mutableIntStateOf(0) }
     val reactionPicker = rememberReactionPickerState()
+    var blocking by remember { mutableStateOf<MessageUserActions?>(null) }
     val replyTargets by viewModel.replyTargets.collectAsStateWithLifecycle()
     val replyLabels = com.bitchat.android.ui.replies.rememberReplyPreviewLabels()
     val bridgeUiState by viewModel.bridgeUiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(selectedPrivatePeer) {
-        if (selectedPrivatePeer != null) {
-            messageText = TextFieldValue(
-                viewModel.conversationDraft(selectedPrivatePeer)
-            )
-        }
-    }
 
     val isConnected by viewModel.isConnected.collectAsStateWithLifecycle()
 
@@ -141,6 +139,7 @@ fun ChatScreen(
 
     val composerKey = com.bitchat.android.ui.replies.timelineComposerKey(conversationKey)
     val replyTarget = replyTargets[composerKey]
+    val messageText = drafts[composerKey]
 
     fun reply(message: com.bitchat.android.model.BitchatMessage) {
         com.bitchat.android.ui.replies.QuotedReplies.target(message, replyLabels)
@@ -162,10 +161,10 @@ fun ChatScreen(
             currentChannel != null -> viewModel.switchToChannel(null)
         }
     }
+    val repliedTo = replyTarget?.let { target -> displayMessages.lastOrNull { it.id == target.messageID } }
     val replyAccent = com.bitchat.android.ui.replies.quoteAccentColor(
-        quotedSender = replyTarget?.sender.orEmpty(),
-        quoted = replyTarget?.let { target -> displayMessages.lastOrNull { it.id == target.messageID } },
-        isOwnName = replyTarget?.sender == nickname
+        quoted = repliedTo,
+        isOwn = repliedTo?.let(viewModel::isOwnMessage) == true
     )
 
     val knownMentionPeers = remember(
@@ -227,6 +226,33 @@ fun ChatScreen(
         else -> selectedLocationChannel !is com.bitchat.android.geohash.ChannelID.Location
     }
 
+    val attachments by viewModel.attachments.collectAsStateWithLifecycle()
+    // One chosen for the mesh waits there while a location channel, which takes none, is open.
+    val attachment = attachments[attachmentChat(null, currentChannel)].takeIf { showMediaButtons }
+
+    fun sendText() {
+        val text = drafts.take(composerKey).trim()
+        if (text.isEmpty()) return
+        forceScrollToBottom = !forceScrollToBottom
+        viewModel.sendComposerMessage(composerKey, text)
+    }
+
+    /**
+     * Sends the attachment and then the text typed with it. Both belong to this conversation, also
+     * if another one is open by the time the text can follow.
+     */
+    fun sendAttachmentAndText() {
+        val text = drafts.take(composerKey).trim()
+        val reply = if (text.isEmpty()) null else viewModel.takeReply(composerKey)
+        val timeline = viewModel.currentPublicTimeline()
+        viewModel.sendAttachment(null, currentChannel) {
+            forceScrollToBottom = !forceScrollToBottom
+            if (text.isNotEmpty()) {
+                viewModel.sendComposerMessage(composerKey, text, timeline, reply)
+            }
+        }
+    }
+
     // Use WindowInsets to handle keyboard properly
     Box(
         modifier = Modifier
@@ -247,13 +273,6 @@ fun ChatScreen(
         var moderationBarHeight by remember { mutableStateOf(0.dp) }
         val moderationVisible = spamHidden.isNotEmpty() || translationTargetLang != null
         var nearbyBannerHeight by remember { mutableStateOf(0.dp) }
-
-        // Bridge file share from lower-level input to ViewModel
-        LaunchedEffect(Unit) {
-            com.bitchat.android.ui.events.FileShareDispatcher.setHandler { peer, channel, path ->
-                viewModel.sendFileNote(peer, channel, path)
-            }
-        }
 
         // Main content area that responds to keyboard/window insets
         ConversationScaffold(
@@ -284,35 +303,23 @@ fun ChatScreen(
                             messages = displayMessages,
                             myPeerID = viewModel.meshServiceFacade.myPeerID,
                             nickname = nickname,
-                            busy = messageText.text.isNotBlank()
+                            busy = messageText.text.isNotBlank() || attachment != null
                         )
                     }
                     ChatInputSection(
                         messageText = messageText,
-                        onMessageTextChange = { newText: TextFieldValue ->
-                            messageText = newText
-                            viewModel.setConversationDraft(selectedPrivatePeer, newText.text)
-                        },
+                        onMessageTextChange = { newText: TextFieldValue -> drafts[composerKey] = newText },
                         onSend = {
-                            if (messageText.text.trim().isNotEmpty()) {
-                                viewModel.sendComposerMessage(composerKey, messageText.text.trim()) { accepted ->
-                                    if (accepted) {
-                                        messageText = TextFieldValue("")
-                                        viewModel.setConversationDraft(selectedPrivatePeer, "")
-                                        forceScrollToBottom = !forceScrollToBottom
-                                    }
-                                }
+                            if (attachment == null) sendText() else sendAttachmentAndText()
+                        },
+                        onSendVoiceNote = { peer, channel, path ->
+                            viewModel.sendVoiceNote(peer, channel, path) {
+                                forceScrollToBottom = !forceScrollToBottom
                             }
                         },
-                        onSendVoiceNote = { peer, onionOrChannel, path ->
-                            viewModel.sendVoiceNote(peer, onionOrChannel, path)
-                        },
-                        onSendImageNote = { peer, onionOrChannel, path ->
-                            viewModel.sendImageNote(peer, onionOrChannel, path)
-                        },
-                        onSendFileNote = { peer, onionOrChannel, path ->
-                            viewModel.sendFileNote(peer, onionOrChannel, path)
-                        },
+                        attachment = attachment,
+                        onAttach = viewModel::attach,
+                        onRemoveAttachment = { viewModel.removeAttachment(null, currentChannel) },
                         recorderFactory = viewModel::createVoiceRecorder,
                         commandContext = CommandContext(
                             isChannel = currentChannel != null,
@@ -350,10 +357,26 @@ fun ChatScreen(
                     val isMesh = currentChannel == null && selectedLocationChannel !is ChannelID.Location
                     val isAlone = isMesh && connectedPeers.none { it != viewModel.myPeerID }
                     EmptyConversation(
-                        text = stringResource(
+                        title = stringResource(
                             if (isAlone) R.string.chat_empty_mesh else R.string.chat_empty
                         ),
-                        contentPadding = listPadding
+                        text = if (isAlone) stringResource(R.string.chat_empty_mesh_next) else null,
+                        contentPadding = listPadding,
+                        action = if (isAlone) {
+                            {
+                                PaperButton(
+                                    text = stringResource(R.string.chat_empty_mesh_channels),
+                                    onClick = {
+                                        focusManager.clearFocus()
+                                        onOpenLocationChannels()
+                                    },
+                                    style = PaperButtonStyle.Tonal,
+                                    compact = true
+                                )
+                            }
+                        } else {
+                            null
+                        }
                     ) {
                         PaperHeroIcon(
                             icon = if (isAlone) PaperIcons.Mesh else PaperIcons.MessageCircle,
@@ -374,25 +397,25 @@ fun ChatScreen(
                     contentPadding = listPadding,
                     forceScrollToBottom = forceScrollToBottom,
                     onScrolledUpChanged = { isUp -> isScrolledUp = isUp },
+                    onUnseenCountChanged = { unseenCount = it },
                     onNicknameClick = { fullSenderName ->
                         // The suffix tells people of the same name apart only in a location channel.
                         val isLocation = viewModel.selectedLocationChannel.value is ChannelID.Location
                         val (baseName, suffix) = splitSuffix(fullSenderName)
-                        messageText = appendMention(messageText, if (isLocation) baseName + suffix else baseName)
+                        drafts[composerKey] = appendMention(
+                            messageText,
+                            if (isLocation) baseName + suffix else baseName
+                        )
                     },
                     onReply = ::reply,
                     reactionPicker = reactionPicker,
                     onToggleReaction = { message, emoji -> viewModel.toggleReaction(message, emoji) },
-                    onMessageLongPress = { message ->
-                        // Only system lines get here; people's messages open the reaction picker.
-                        val (baseName, _) = splitSuffix(message.sender)
-                        onOpenChatUser(baseName, message.id)
-                    },
                     onCancelTransfer = { msg ->
                         viewModel.cancelMediaSend(msg.id)
                     },
-                    onImageClick = { currentPath, allImagePaths, initialIndex ->
-                        viewerImagePaths = allImagePaths
+                    onRetryFailed = viewModel::retryFailedPublicMedia,
+                    onImageClick = { _, allImagePaths, initialIndex ->
+                        viewerPhotos = viewerPhotosOf(displayMessages, allImagePaths, viewModel::isOwnMessage)
                         initialViewerIndex = initialIndex
                         showFullScreenImageViewer = true
                     }
@@ -417,28 +440,11 @@ fun ChatScreen(
                 }
             },
             scrollToBottom = {
-                AnimatedVisibility(
-                    visible = isScrolledUp,
-                    // Short and eased: the button appears mid-scroll, so a slow entrance draws the eye
-                    // away from the messages the user is actually reading.
-                    enter = slideInVertically(
-                        animationSpec = tween(BitchatMotion.STANDARD_MS, easing = FastOutSlowInEasing),
-                        initialOffsetY = { it / 2 }
-                    ) + fadeIn(tween(BitchatMotion.STANDARD_MS)),
-                    exit = slideOutVertically(
-                        animationSpec = tween(BitchatMotion.QUICK_MS, easing = FastOutSlowInEasing),
-                        targetOffsetY = { it / 2 }
-                    ) + fadeOut(tween(BitchatMotion.QUICK_MS)),
-                ) {
-                    // A floating paper disc, lifted above the transcript by its shadow.
-                    com.bitchat.android.core.ui.component.paper.PaperIconButton(
-                        icon = PaperIcons.ArrowDown,
-                        contentDescription = stringResource(com.bitchat.android.R.string.cd_scroll_to_bottom),
-                        onClick = { forceScrollToBottom = !forceScrollToBottom },
-                        size = 44.dp,
-                        iconSize = 20.dp,
-                    )
-                }
+                ScrollToLatestButton(
+                    isVisible = isScrolledUp,
+                    unseenCount = unseenCount,
+                    onClick = { forceScrollToBottom = !forceScrollToBottom }
+                )
             },
         )
 
@@ -484,10 +490,7 @@ fun ChatScreen(
                 focusManager.clearFocus()
                 onOpenProfile()
             },
-            onPanicClear = {
-                focusManager.clearFocus()
-                onRequestPanicConfirmation()
-            },
+            avatarTaps = avatarTaps,
             onLocationChannelsClick = {
                 focusManager.clearFocus()
                 onOpenLocationChannels()
@@ -500,8 +503,9 @@ fun ChatScreen(
                 messageMenuActions(
                     message,
                     viewModel,
-                    aboutAuthor = true,
-                    onReply = ::reply
+                    onBlock = { blocking = it },
+                    onReply = ::reply,
+                    profileOf = { MessageUserActions(viewModel, it).profile(onOpenPerson) }
                 )
             },
             onReact = { message, emoji -> viewModel.toggleReaction(message, emoji) }
@@ -516,11 +520,21 @@ fun ChatScreen(
         )
     }
 
+    blocking?.let { author ->
+        ConfirmationDialog(
+            title = stringResource(R.string.person_block_title, author.nickname),
+            text = stringResource(R.string.person_block_text),
+            confirm = R.string.person_block,
+            onConfirm = author::block,
+            onDismiss = { blocking = null }
+        )
+    }
+
     // Full-screen image viewer - separate from other sheets to allow image browsing without navigation
 
     if (showFullScreenImageViewer) {
-        FullScreenImageViewer(
-            imagePaths = viewerImagePaths,
+        FullScreenPhotoViewer(
+            photos = viewerPhotos,
             initialIndex = initialViewerIndex,
             onClose = { showFullScreenImageViewer = false }
         )
@@ -533,8 +547,6 @@ fun ChatInputSection(
     onMessageTextChange: (TextFieldValue) -> Unit,
     onSend: () -> Unit,
     onSendVoiceNote: (String?, String?, String) -> Unit,
-    onSendImageNote: (String?, String?, String) -> Unit,
-    onSendFileNote: (String?, String?, String) -> Unit,
     commandContext: CommandContext,
     /** The names an `@` can complete to in this chat, best first. Asked for while one is typed. */
     mentionCandidates: () -> List<String>,
@@ -550,6 +562,17 @@ fun ChatInputSection(
     onBridgeNearbyOnlyChange: (Boolean) -> Unit = {},
     onOpenWalkieTalkie: (() -> Unit)? = null,
     isPrivatePeerTalking: Boolean = false,
+    /** The photo or file waiting to be sent with the text. */
+    attachment: ComposerAttachment? = null,
+    /** Gets the chat it was chosen in, which may no longer be this one. */
+    onAttach: (peerID: String?, channel: String?, ComposerAttachment) -> Unit = { _, _, _ -> },
+    onRemoveAttachment: () -> Unit = {},
+    /** The person or group in a private chat, to say who gets the attachment. */
+    recipientName: String? = null,
+    /** Files travel over the mesh only, so not to groups or to people out of range. */
+    canSendFiles: Boolean = true,
+    /** A photo, voice note or file for [recipientName] waits for a secure connection. */
+    isMediaWaiting: Boolean = false,
     /** The message being replied to, shown above the field until it is sent or cancelled. */
     replyTarget: com.bitchat.android.model.ReplyTarget? = null,
     replyAccent: androidx.compose.ui.graphics.Color = colorScheme.primary,
@@ -560,6 +583,18 @@ fun ChatInputSection(
     val activePublicTalker by remember(context) {
         com.bitchat.android.features.voice.LiveVoiceManager.getInstance(context).activePublicTalker
     }.collectAsState()
+
+    var problem by remember { mutableStateOf<ComposerProblem?>(null) }
+    LaunchedEffect(problem) {
+        delay(ProblemShownMs)
+        problem = null
+    }
+    val attachmentPicker = rememberAttachmentPicker(
+        peerID = selectedPrivatePeer,
+        channel = currentChannel,
+        onProblem = { problem = it },
+        onReady = onAttach
+    )
 
     // Suggestions belong to text typed here. Anything else that fills the field, such as a draft
     // or clearing it after sending, shows none.
@@ -681,7 +716,21 @@ fun ChatInputSection(
                     )
                 }
             }
+            // In here too, so on a short screen the photo shrinks and the field does not.
+            ComposerPanel(
+                ShownAttachment(attachment).takeIf { attachment != null || attachmentPicker.isPreparing }
+            ) {
+                ComposerAttachmentCard(
+                    shown = it,
+                    recipient = (recipientName ?: currentChannel)
+                        ?.let { name -> stringResource(R.string.attachment_to, name) }
+                        ?: stringResource(R.string.attachment_to_nearby),
+                    onRemove = onRemoveAttachment
+                )
+            }
         }
+        ComposerPanel(recipientName.orEmpty().takeIf { isMediaWaiting }) { ComposerWaitingCard(it) }
+        ComposerPanel(problem) { ComposerProblemCard(it) }
         // Kept through the exit animation, which would otherwise have nothing left to show.
         var shownReply by remember { mutableStateOf(replyTarget) }
         if (replyTarget != null && replyTarget != shownReply) shownReply = replyTarget
@@ -713,8 +762,10 @@ fun ChatInputSection(
             focusRequestKey = replyTarget?.messageID,
             onSend = onSend,
             onSendVoiceNote = onSendVoiceNote,
-            onSendImageNote = onSendImageNote,
-            onSendFileNote = onSendFileNote,
+            attachmentPicker = attachmentPicker,
+            canSendFiles = canSendFiles,
+            hasAttachment = attachment != null,
+            onProblem = { problem = it },
             selectedPrivatePeer = selectedPrivatePeer,
             currentChannel = currentChannel,
             nickname = nickname,
@@ -731,6 +782,9 @@ fun ChatInputSection(
         )
     }
 }
+
+/** Long enough to read the line and to reach for its button. */
+private const val ProblemShownMs = 8_000L
 
 /**
  * Opacity shared by both bars.
@@ -757,7 +811,7 @@ private fun ChatFloatingHeader(
     colorScheme: ColorScheme,
     onMessagesClick: () -> Unit,
     onProfileClick: () -> Unit,
-    onPanicClear: () -> Unit,
+    avatarTaps: QuickTaps,
     onLocationChannelsClick: () -> Unit
 ) {
 
@@ -782,7 +836,7 @@ private fun ChatFloatingHeader(
                 onBackClick = { viewModel.switchToChannel(null) },
                 onMessagesClick = onMessagesClick,
                 onProfileClick = onProfileClick,
-                onProfileTripleClick = onPanicClear,
+                avatarTaps = avatarTaps,
                 onLocationChannelsClick = onLocationChannelsClick
             )
         }

@@ -197,8 +197,8 @@ class PlaceFeedManager internal constructor(
     private val _initialLoadComplete = MutableStateFlow(false)
     val initialLoadComplete: StateFlow<Boolean> = _initialLoadComplete.asStateFlow()
 
-    private val _errorMessage = MutableStateFlow<String?>(null)
-    val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+    private val _error = MutableStateFlow<PlaceFeedError?>(null)
+    val error: StateFlow<PlaceFeedError?> = _error.asStateFlow()
 
     private val _isSending = MutableStateFlow(false)
     val isSending: StateFlow<Boolean> = _isSending.asStateFlow()
@@ -340,7 +340,7 @@ class PlaceFeedManager internal constructor(
         isTeleported: Boolean = false
     ) {
         val deps = dependencies ?: run {
-            _errorMessage.value = "Place Feed not initialized"
+            _error.value = PlaceFeedError.NO_RELAYS
             return
         }
         val normalized = geohash.trim().lowercase()
@@ -416,7 +416,7 @@ class PlaceFeedManager internal constructor(
         gatewaySessionSnapshot = GatewaySessionSnapshot()
         cancelSubscriptionOnly()
         _state.value = PlaceFeedState.IDLE
-        _errorMessage.value = null
+        _error.value = null
     }
 
     /**
@@ -522,7 +522,7 @@ class PlaceFeedManager internal constructor(
     }
 
     fun clearError() {
-        _errorMessage.value = null
+        _error.value = null
     }
 
     // MARK: - Queries
@@ -570,12 +570,12 @@ class PlaceFeedManager internal constructor(
         onComplete: ((Boolean) -> Unit)? = null
     ) {
         val deps = dependencies ?: run {
-            _errorMessage.value = "Place Feed not initialized"
+            _error.value = PlaceFeedError.NO_RELAYS
             onComplete?.invoke(false)
             return
         }
         val current = _target.value ?: run {
-            _errorMessage.value = "No place selected"
+            _error.value = PlaceFeedError.NOT_POSTED
             onComplete?.invoke(false)
             return
         }
@@ -601,13 +601,13 @@ class PlaceFeedManager internal constructor(
         val relays = relaysForTarget(deps, current.geohash, postGeohash)
         if (relays.isEmpty() && !deps.canUplinkViaMesh()) {
             _state.value = PlaceFeedState.NO_RELAYS
-            _errorMessage.value = "No geo relays available nearby"
+            _error.value = PlaceFeedError.NO_RELAYS
             onComplete?.invoke(false)
             return
         }
 
         _isSending.value = true
-        _errorMessage.value = null
+        _error.value = null
         val generation = sessionGeneration
 
         launchTracked {
@@ -627,7 +627,7 @@ class PlaceFeedManager internal constructor(
                 }
                 if (identity == null) {
                     deps.logWarn("Public identity unavailable; refusing to post")
-                    _errorMessage.value = "Public key unavailable"
+                    _error.value = PlaceFeedError.NOT_POSTED
                     onComplete?.invoke(false)
                     return@launchTracked
                 }
@@ -683,16 +683,17 @@ class PlaceFeedManager internal constructor(
                     deps, event, relays, token, cell = postGeohash, centerGeohash = current.geohash
                 )
                 if (generation != sessionGeneration) {
-                    onComplete?.invoke(false)
+                    // Another place is open by now, but the post is out: its draft is done with.
+                    onComplete?.invoke(published)
                     return@launchTracked
                 }
                 if (token != null && !deps.acceptsLiveLocationToken(token)) {
                     stopAndClearTarget()
-                    onComplete?.invoke(false)
+                    onComplete?.invoke(published)
                     return@launchTracked
                 }
                 if (!published) {
-                    _errorMessage.value = "Failed to send post"
+                    _error.value = PlaceFeedError.NOT_POSTED
                     onComplete?.invoke(false)
                     return@launchTracked
                 }
@@ -741,18 +742,19 @@ class PlaceFeedManager internal constructor(
                     armExpiryPruneTimerIfNeeded()
                 }
                 _state.value = PlaceFeedState.READY
-                _errorMessage.value = null
+                _error.value = null
                 onComplete?.invoke(true)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 onComplete?.invoke(false)
                 throw e
             } catch (e: PoWMiningFailedException) {
                 deps.logWarn("Place Feed proof of work did not finish")
-                _errorMessage.value = "Proof of work took too long. Try a lower difficulty."
+                // On another place by now, it would read as if something had failed there.
+                if (generation == sessionGeneration) _error.value = PlaceFeedError.POW_TIMED_OUT
                 onComplete?.invoke(false)
             } catch (e: Exception) {
                 deps.logError("Failed to publish Place Feed post: ${e.message}")
-                _errorMessage.value = "Failed to send post"
+                if (generation == sessionGeneration) _error.value = PlaceFeedError.NOT_POSTED
                 onComplete?.invoke(false)
             } finally {
                 if (generation == sessionGeneration) {
@@ -786,7 +788,7 @@ class PlaceFeedManager internal constructor(
         val relays = relaysForTarget(deps, current.geohash, targetGeohash)
         if (relays.isEmpty() && !deps.canUplinkViaMesh()) {
             _state.value = PlaceFeedState.NO_RELAYS
-            _errorMessage.value = "No geo relays available nearby"
+            _error.value = PlaceFeedError.NO_RELAYS
             return
         }
 
@@ -895,7 +897,7 @@ class PlaceFeedManager internal constructor(
                         ownReactionEventIds.remove(key)
                         removeReaction(targetId, normalizedEmoji, actorHex)
                     } else {
-                        _errorMessage.value = "Failed to update reaction"
+                        _error.value = PlaceFeedError.REACTION_FAILED
                     }
                 } else {
                     // Re-adding within the same second as a retracted reaction would rebuild the
@@ -938,7 +940,7 @@ class PlaceFeedManager internal constructor(
                         return@launchTracked
                     }
                     if (!published) {
-                        _errorMessage.value = "Failed to update reaction"
+                        _error.value = PlaceFeedError.REACTION_FAILED
                         return@launchTracked
                     }
                     val reactionId = reactionEvent.id.lowercase()
@@ -954,7 +956,7 @@ class PlaceFeedManager internal constructor(
                 throw e
             } catch (e: Exception) {
                 deps.logError("Failed to toggle reaction: ${e.message}")
-                _errorMessage.value = "Failed to update reaction"
+                _error.value = PlaceFeedError.REACTION_FAILED
             } finally {
                 inFlightReactionKeys.remove(key)
             }
@@ -981,7 +983,7 @@ class PlaceFeedManager internal constructor(
         val relays = relaysForTarget(deps, current.geohash, post.geohash.ifEmpty { current.geohash })
         if (relays.isEmpty() && !deps.canUplinkViaMesh()) {
             _state.value = PlaceFeedState.NO_RELAYS
-            _errorMessage.value = "No geo relays available nearby"
+            _error.value = PlaceFeedError.NO_RELAYS
             return
         }
 
@@ -1003,7 +1005,7 @@ class PlaceFeedManager internal constructor(
                 // Fail closed: a deletion signed by any other key would be ignored by relays.
                 if (identity == null || !identity.publicKeyHex.equals(post.pubkey, ignoreCase = true)) {
                     deps.logWarn("Signing key for Place Feed deletion unavailable")
-                    _errorMessage.value = "Failed to delete post"
+                    _error.value = PlaceFeedError.NOT_DELETED
                     return@launchTracked
                 }
                 if (token != null && !deps.acceptsLiveLocationToken(token)) {
@@ -1034,7 +1036,7 @@ class PlaceFeedManager internal constructor(
                     return@launchTracked
                 }
                 if (!published) {
-                    _errorMessage.value = "Failed to delete post"
+                    _error.value = PlaceFeedError.NOT_DELETED
                     return@launchTracked
                 }
                 if (usedPublicHandle && relays.isNotEmpty()) {
@@ -1048,7 +1050,7 @@ class PlaceFeedManager internal constructor(
                 throw e
             } catch (e: Exception) {
                 deps.logError("Failed to delete post: ${e.message}")
-                _errorMessage.value = "Failed to delete post"
+                _error.value = PlaceFeedError.NOT_DELETED
             }
         }
     }
@@ -1538,7 +1540,7 @@ class PlaceFeedManager internal constructor(
     ) {
         _state.value = PlaceFeedState.LOADING
         _initialLoadComplete.value = false
-        _errorMessage.value = null
+        _error.value = null
         subscribedGeohashList = cells
         validGeohashes = cells.toSet()
         isPlaceOpen = true
@@ -1549,7 +1551,7 @@ class PlaceFeedManager internal constructor(
             activeRelays = emptyList()
             _initialLoadComplete.value = true
             _state.value = PlaceFeedState.NO_RELAYS
-            _errorMessage.value = "No geo relays available nearby"
+            _error.value = PlaceFeedError.NO_RELAYS
             return
         }
 
@@ -1577,7 +1579,7 @@ class PlaceFeedManager internal constructor(
             )
         } catch (e: Exception) {
             deps.logError("Failed to subscribe to Place Feed: ${e.message}")
-            _errorMessage.value = "Failed to connect to relays"
+            _error.value = PlaceFeedError.NO_RELAYS
             _initialLoadComplete.value = true
             _state.value = PlaceFeedState.CONNECTING
             scheduleConnectivityRetry(deps, relays)
@@ -2322,7 +2324,7 @@ class PlaceFeedManager internal constructor(
         nextReplyOrphanSweepAt = MAX_TRACKED_REPLY_THREADS
         nextReactionOrphanSweepAt = MAX_TRACKED_REACTION_TARGETS
         _initialLoadComplete.value = false
-        _errorMessage.value = null
+        _error.value = null
     }
 
     private fun stopAndClearTarget() {
