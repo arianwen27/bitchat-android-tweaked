@@ -11,7 +11,9 @@ import kotlinx.coroutines.runBlocking
  * Private-message admission is authoritative: a duplicate or a message rejected while panic mode
  * is wiping state must not continue to UI delegates, unread tracking, haptics, or notifications.
  * Public and channel messages retain their existing best-effort behavior if state reflection fails,
- * and are refused (no timeline row, no UI callback) when a spam gate hides them.
+ * and are refused (no timeline row, no UI callback) when a spam gate hides them. The public
+ * mesh chat also refuses repetitions, which may come long after the app was started again, and
+ * blocked senders. The file of a refused message is deleted.
  *
  * Two gates run, in this order. The project's [SpamFilter] is authoritative: its token budgets and
  * cross-user copy checks decide first, and its verdicts are memoized by message id so a message
@@ -36,7 +38,10 @@ internal object IncomingMessageAdmission {
                 }
             }
 
-            isHiddenAsSpam(message) -> false
+            isHiddenAsSpam(message) -> {
+                if (message.channel == null) AppStateStore.discardRefusedMedia(message)
+                false
+            }
 
             message.channel != null -> {
                 val channel = message.channel ?: return false
@@ -49,11 +54,14 @@ internal object IncomingMessageAdmission {
             }
 
             else -> {
-                if (SpamShieldService.admit(message, AppStateStore.nickname.value)) {
-                    AppStateStore.addPublicMessage(message)
-                    true
-                } else {
+                AppStateStore.awaitNearbyHistory()
+                if (!SpamShieldService.admit(message, AppStateStore.nickname.value)) {
+                    AppStateStore.discardRefusedMedia(message)
                     false
+                } else {
+                    AppStateStore.addPublicMessage(message).also { isAdmitted ->
+                        if (!isAdmitted) AppStateStore.discardRefusedMedia(message)
+                    }
                 }
             }
         }
