@@ -1,5 +1,9 @@
 package com.bitchat.android.ui
 
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.bitchat.android.onboarding.AccessPrompt
+import com.bitchat.android.onboarding.AccessPromptsViewModel
+import com.bitchat.android.onboarding.NearbyStatus
 import com.bitchat.android.core.ui.component.paper.PaperEmptyIconSize
 import com.bitchat.android.core.ui.component.paper.PaperHeroIcon
 import com.bitchat.android.core.ui.component.sheet.pageTop
@@ -27,6 +31,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -59,6 +65,7 @@ import com.bitchat.android.ui.reactions.rememberReactionPickerState
 @Composable
 fun ChatScreen(
     viewModel: ChatViewModel,
+    accessPrompts: AccessPromptsViewModel,
     onOpenPeerList: () -> Unit = { viewModel.showMeshPeerList() },
     onOpenProfile: () -> Unit = {},
     onOpenLocationChannels: () -> Unit = {},
@@ -191,6 +198,29 @@ fun ChatScreen(
         displayMessages, knownMentionPeers, conversationKey
     )
 
+    // Nearby chat is offered right where its messages would be: a card while the timeline is empty,
+    // a slim banner once there is something to read or the user has said "not now".
+    val access by accessPrompts.state.collectAsStateWithLifecycle()
+    val nearbySwitch = rememberNearbySwitch(accessPrompts, access.nearby)
+    // The welcome ended on "Turn on nearby chat": ask right away, over the card that explains it.
+    val nearbyRequested by accessPrompts.nearbyRequested.collectAsStateWithLifecycle()
+    LaunchedEffect(nearbyRequested) {
+        if (nearbyRequested && accessPrompts.takeNearbyRequest() && access.nearby != NearbyStatus.READY) {
+            nearbySwitch.turnOn()
+        }
+    }
+    val nearbyMissing = access.nearby != NearbyStatus.READY &&
+        (currentChannel != null || selectedLocationChannel !is ChannelID.Location)
+    val showNearbyBanner = nearbyMissing && (access.nearbyMinimized || displayMessages.isNotEmpty())
+    val showNearbyCard = nearbyMissing && !showNearbyBanner
+    LifecycleResumeEffect(accessPrompts) {
+        accessPrompts.refresh()
+        onPauseOrDispose { }
+    }
+    // Held through the exit animation, when the status already reads as resolved.
+    var shownNearbyStatus by remember { mutableStateOf(access.nearby) }
+    if (nearbyMissing) shownNearbyStatus = access.nearby
+
     // Determine whether to show media buttons (only hide in geohash location chats)
     val showMediaButtons = when {
         currentChannel != null -> true
@@ -216,7 +246,7 @@ fun ChatScreen(
         }
         var moderationBarHeight by remember { mutableStateOf(0.dp) }
         val moderationVisible = spamHidden.isNotEmpty() || translationTargetLang != null
-
+        var nearbyBannerHeight by remember { mutableStateOf(0.dp) }
 
         // Bridge file share from lower-level input to ViewModel
         LaunchedEffect(Unit) {
@@ -227,7 +257,7 @@ fun ChatScreen(
 
         // Main content area that responds to keyboard/window insets
         ConversationScaffold(
-            topContentPadding = statusBarHeight + headerHeight + ConversationHeaderFadeHeight + (if (moderationVisible) moderationBarHeight + 12.dp else 0.dp),
+            topContentPadding = statusBarHeight + headerHeight + nearbyBannerHeight + ConversationHeaderFadeHeight + (if (moderationVisible) moderationBarHeight + 12.dp else 0.dp),
             modifier = Modifier
                 .fillMaxSize()
                 .readableContentWidth()
@@ -244,65 +274,79 @@ fun ChatScreen(
                     }
                 ),
             composer = {
-                ChatInputSection(
-                    messageText = messageText,
-                    onMessageTextChange = { newText: TextFieldValue ->
-                        messageText = newText
-                        viewModel.setConversationDraft(selectedPrivatePeer, newText.text)
-                    },
-                    onSend = {
-                        if (messageText.text.trim().isNotEmpty()) {
-                            viewModel.sendComposerMessage(composerKey, messageText.text.trim()) { accepted ->
-                                if (accepted) {
-                                    messageText = TextFieldValue("")
-                                    viewModel.setConversationDraft(selectedPrivatePeer, "")
-                                    forceScrollToBottom = !forceScrollToBottom
+                Column {
+                    BackgroundActivityPrompt(accessPrompts)
+                    // Password and #channels do not notify about mentions.
+                    if (currentChannel == null) {
+                        MentionPrompt(
+                            viewModel = accessPrompts,
+                            conversationKey = conversationKey,
+                            messages = displayMessages,
+                            myPeerID = viewModel.meshServiceFacade.myPeerID,
+                            nickname = nickname,
+                            busy = messageText.text.isNotBlank()
+                        )
+                    }
+                    ChatInputSection(
+                        messageText = messageText,
+                        onMessageTextChange = { newText: TextFieldValue ->
+                            messageText = newText
+                            viewModel.setConversationDraft(selectedPrivatePeer, newText.text)
+                        },
+                        onSend = {
+                            if (messageText.text.trim().isNotEmpty()) {
+                                viewModel.sendComposerMessage(composerKey, messageText.text.trim()) { accepted ->
+                                    if (accepted) {
+                                        messageText = TextFieldValue("")
+                                        viewModel.setConversationDraft(selectedPrivatePeer, "")
+                                        forceScrollToBottom = !forceScrollToBottom
+                                    }
                                 }
                             }
-                        }
-                    },
-                    onSendVoiceNote = { peer, onionOrChannel, path ->
-                        viewModel.sendVoiceNote(peer, onionOrChannel, path)
-                    },
-                    onSendImageNote = { peer, onionOrChannel, path ->
-                        viewModel.sendImageNote(peer, onionOrChannel, path)
-                    },
-                    onSendFileNote = { peer, onionOrChannel, path ->
-                        viewModel.sendFileNote(peer, onionOrChannel, path)
-                    },
-                    recorderFactory = viewModel::createVoiceRecorder,
-                    commandContext = CommandContext(
-                        isChannel = currentChannel != null,
-                        isLocation = currentChannel == null && selectedLocationChannel is ChannelID.Location
-                    ),
-                    mentionCandidates = viewModel::publicMentionCandidates,
-                    mentionPeerIdentities = mentionPeerIdentities,
-                    selectedPrivatePeer = null,
-                    currentChannel = currentChannel,
-                    nickname = nickname,
-                    colorScheme = colorScheme,
-                    showMediaButtons = showMediaButtons,
-                    showBridgeScopeToggle = bridgeUiState.enabled &&
-                        currentChannel == null &&
-                        selectedLocationChannel !is com.bitchat.android.geohash.ChannelID.Location,
-                    bridgeNearbyOnly = bridgeUiState.nearbyOnly,
-                    onBridgeNearbyOnlyChange = viewModel::setBridgeNearbyOnly,
-                    // Live voice belongs to the Bluetooth mesh, so the walkie-talkie is offered only there.
-                    onOpenWalkieTalkie = if (
-                        currentChannel == null && selectedLocationChannel is ChannelID.Mesh
-                    ) {
-                        {
-                            focusManager.clearFocus()
-                            onOpenWalkieTalkie()
-                        }
-                    } else null,
-                    replyTarget = replyTarget,
-                    replyAccent = replyAccent,
-                    onCancelReply = { viewModel.cancelReply(composerKey) }
-                )
+                        },
+                        onSendVoiceNote = { peer, onionOrChannel, path ->
+                            viewModel.sendVoiceNote(peer, onionOrChannel, path)
+                        },
+                        onSendImageNote = { peer, onionOrChannel, path ->
+                            viewModel.sendImageNote(peer, onionOrChannel, path)
+                        },
+                        onSendFileNote = { peer, onionOrChannel, path ->
+                            viewModel.sendFileNote(peer, onionOrChannel, path)
+                        },
+                        recorderFactory = viewModel::createVoiceRecorder,
+                        commandContext = CommandContext(
+                            isChannel = currentChannel != null,
+                            isLocation = currentChannel == null && selectedLocationChannel is ChannelID.Location
+                        ),
+                        mentionCandidates = viewModel::publicMentionCandidates,
+                        mentionPeerIdentities = mentionPeerIdentities,
+                        selectedPrivatePeer = null,
+                        currentChannel = currentChannel,
+                        nickname = nickname,
+                        colorScheme = colorScheme,
+                        showMediaButtons = showMediaButtons,
+                        showBridgeScopeToggle = bridgeUiState.enabled &&
+                            currentChannel == null &&
+                            selectedLocationChannel !is com.bitchat.android.geohash.ChannelID.Location,
+                        bridgeNearbyOnly = bridgeUiState.nearbyOnly,
+                        onBridgeNearbyOnlyChange = viewModel::setBridgeNearbyOnly,
+                        // Live voice belongs to the Bluetooth mesh, so the walkie-talkie is offered only there.
+                        onOpenWalkieTalkie = if (
+                            currentChannel == null && selectedLocationChannel is ChannelID.Mesh
+                        ) {
+                            {
+                                focusManager.clearFocus()
+                                onOpenWalkieTalkie()
+                            }
+                        } else null,
+                        replyTarget = replyTarget,
+                        replyAccent = replyAccent,
+                        onCancelReply = { viewModel.cancelReply(composerKey) }
+                    )
+                            }
             },
             messages = { listPadding ->
-                if (!displayMessages.hasVisibleMessages()) {
+                if (!showNearbyCard && !displayMessages.hasVisibleMessages()) {
                     val isMesh = currentChannel == null && selectedLocationChannel !is ChannelID.Location
                     val isAlone = isMesh && connectedPeers.none { it != viewModel.myPeerID }
                     EmptyConversation(
@@ -353,6 +397,24 @@ fun ChatScreen(
                         showFullScreenImageViewer = true
                     }
                 )
+                // Above the list, which would otherwise take its touches and hide it from TalkBack.
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(listPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = showNearbyCard,
+                        enter = fadeIn(tween(BitchatMotion.STANDARD_MS)),
+                        exit = fadeOut(tween(BitchatMotion.QUICK_MS))
+                    ) {
+                        NearbyCard(
+                            status = shownNearbyStatus,
+                            nearbySwitch = nearbySwitch,
+                            onNotNow = { accessPrompts.onDeclined(AccessPrompt.NEARBY) },
+                            modifier = Modifier.padding(vertical = 12.dp)
+                        )
+                    }
+                }
             },
             scrollToBottom = {
                 AnimatedVisibility(
@@ -389,10 +451,23 @@ fun ChatScreen(
                 onReviewClick = { viewModel.showSpamReview() },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = statusBarHeight + headerHeight)
+                    .padding(top = statusBarHeight + headerHeight + nearbyBannerHeight)
                     .fillMaxWidth()
                     .onSizeChanged { size -> moderationBarHeight = with(density) { size.height.toDp() } }
             )
+        }
+
+        androidx.compose.animation.AnimatedVisibility(
+            visible = showNearbyBanner,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = statusBarHeight + headerHeight)
+                .readableContentWidth()
+                .onSizeChanged { nearbyBannerHeight = with(density) { it.height.toDp() } },
+            enter = fadeIn(tween(BitchatMotion.STANDARD_MS)) + expandVertically(),
+            exit = fadeOut(tween(BitchatMotion.QUICK_MS)) + shrinkVertically()
+        ) {
+            NearbyBanner(status = shownNearbyStatus, nearbySwitch = nearbySwitch)
         }
 
         // Floating header - positioned absolutely at top, ignores keyboard
