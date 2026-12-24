@@ -49,6 +49,8 @@ import com.bitchat.android.core.ui.component.button.QuickTaps
 import com.bitchat.android.core.ui.component.paper.PaperButton
 import com.bitchat.android.core.ui.component.paper.PaperButtonStyle
 import com.bitchat.android.ui.media.FullScreenPhotoViewer
+import com.bitchat.android.ui.notices.NoticeStrip
+import com.bitchat.android.ui.notices.NoticesViewModel
 import com.bitchat.android.ui.media.ViewerPhoto
 import com.bitchat.android.ui.media.viewerPhotosOf
 import com.bitchat.android.ui.media.rememberAttachmentPicker
@@ -70,9 +72,11 @@ import com.bitchat.android.ui.reactions.rememberReactionPickerState
 fun ChatScreen(
     viewModel: ChatViewModel,
     accessPrompts: AccessPromptsViewModel,
+    noticesViewModel: NoticesViewModel,
     onOpenPeerList: () -> Unit = { viewModel.showMeshPeerList() },
     onOpenProfile: () -> Unit = {},
     onOpenLocationChannels: () -> Unit = {},
+    onOpenNotices: () -> Unit = {},
     onOpenWalkieTalkie: () -> Unit = {},
     /** Opens the profile of whoever wrote a message. */
     onOpenPerson: (conversationID: String) -> Unit = {},
@@ -220,6 +224,14 @@ fun ChatScreen(
     var shownNearbyStatus by remember { mutableStateOf(access.nearby) }
     if (nearbyMissing) shownNearbyStatus = access.nearby
 
+    // Notices that were not seen yet are announced in the chat they belong to, the nearby one.
+    val notices by noticesViewModel.state.collectAsStateWithLifecycle()
+    val showNoticeStrip = notices.new.isNotEmpty() &&
+        currentChannel == null && selectedLocationChannel !is ChannelID.Location
+    // Held through the exit animation, when they have already been seen.
+    var shownNotices by remember { mutableStateOf(notices.new) }
+    if (notices.new.isNotEmpty()) shownNotices = notices.new
+
     // Determine whether to show media buttons (only hide in geohash location chats)
     val showMediaButtons = when {
         currentChannel != null -> true
@@ -272,11 +284,11 @@ fun ChatScreen(
         }
         var moderationBarHeight by remember { mutableStateOf(0.dp) }
         val moderationVisible = spamHidden.isNotEmpty() || translationTargetLang != null
-        var nearbyBannerHeight by remember { mutableStateOf(0.dp) }
+        var bannersHeight by remember { mutableStateOf(0.dp) }
 
         // Main content area that responds to keyboard/window insets
         ConversationScaffold(
-            topContentPadding = statusBarHeight + headerHeight + nearbyBannerHeight + ConversationHeaderFadeHeight + (if (moderationVisible) moderationBarHeight + 12.dp else 0.dp),
+            topContentPadding = statusBarHeight + headerHeight + bannersHeight + ConversationHeaderFadeHeight + (if (moderationVisible) moderationBarHeight + 12.dp else 0.dp),
             modifier = Modifier
                 .fillMaxSize()
                 .readableContentWidth()
@@ -463,23 +475,33 @@ fun ChatScreen(
                 onReviewClick = { viewModel.showSpamReview() },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = statusBarHeight + headerHeight + nearbyBannerHeight)
+                    .padding(top = statusBarHeight + headerHeight + bannersHeight)
                     .fillMaxWidth()
                     .onSizeChanged { size -> moderationBarHeight = with(density) { size.height.toDp() } }
             )
         }
 
-        androidx.compose.animation.AnimatedVisibility(
-            visible = showNearbyBanner,
+        Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = statusBarHeight + headerHeight)
                 .readableContentWidth()
-                .onSizeChanged { nearbyBannerHeight = with(density) { it.height.toDp() } },
-            enter = fadeIn(tween(BitchatMotion.STANDARD_MS)) + expandVertically(),
-            exit = fadeOut(tween(BitchatMotion.QUICK_MS)) + shrinkVertically()
+                .onSizeChanged { bannersHeight = with(density) { it.height.toDp() } }
         ) {
-            NearbyBanner(status = shownNearbyStatus, nearbySwitch = nearbySwitch)
+            val enter = fadeIn(tween(BitchatMotion.STANDARD_MS)) + expandVertically()
+            val exit = fadeOut(tween(BitchatMotion.QUICK_MS)) + shrinkVertically()
+            AnimatedVisibility(visible = showNearbyBanner, enter = enter, exit = exit) {
+                NearbyBanner(status = shownNearbyStatus, nearbySwitch = nearbySwitch)
+            }
+            AnimatedVisibility(visible = showNoticeStrip, enter = enter, exit = exit) {
+                NoticeStrip(
+                    new = shownNotices,
+                    onOpen = {
+                        focusManager.clearFocus()
+                        onOpenNotices()
+                    }
+                )
+            }
         }
 
         // Floating header - positioned absolutely at top, ignores keyboard
