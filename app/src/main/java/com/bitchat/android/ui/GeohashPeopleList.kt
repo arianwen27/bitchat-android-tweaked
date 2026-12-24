@@ -1,5 +1,7 @@
 package com.bitchat.android.ui
 
+import com.bitchat.android.core.ui.component.paper.itemMotion
+import com.bitchat.android.core.ui.component.paper.ArrangedItems
 import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.size
@@ -140,6 +142,7 @@ internal fun rememberGeohashPeople(
 /** People who are here, then those who teleported in, each as one card. */
 internal fun LazyListScope.geohashPeopleItems(
     people: GeohashPeople,
+    arranged: ArrangedItems<*>,
     viewModel: ChatViewModel,
     onOpen: (GeoPerson) -> Unit
 ) {
@@ -149,6 +152,7 @@ internal fun LazyListScope.geohashPeopleItems(
             val palette = LocalPaperPalette.current
             NetworkSectionLabel(
                 text = stringResource(title),
+                modifier = itemMotion(arranged),
                 count = members.size,
                 dotColor = if (isTeleported) palette.accentPurple else palette.accentGreen
             )
@@ -162,7 +166,7 @@ internal fun LazyListScope.geohashPeopleItems(
             NetworkCardRow(
                 isFirst = index == 0,
                 isLast = index == members.lastIndex,
-                modifier = Modifier.animateItem()
+                modifier = itemMotion(arranged)
             ) {
                 GeohashPersonRow(
                     person = person,
