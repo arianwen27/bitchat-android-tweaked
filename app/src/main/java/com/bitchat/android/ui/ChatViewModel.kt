@@ -235,6 +235,7 @@ class ChatViewModel @Inject constructor(
                 sessionScope = sessionScope
             )
             val privateChatSession = PrivateChatSession(
+                application = application,
                 state = state,
                 privateChatManager = privateChatManager,
                 notificationManager = notificationManager,
@@ -293,7 +294,6 @@ class ChatViewModel @Inject constructor(
                 contactFavorites = contactFavorites,
                 conversationDirectory = conversationDirectory,
                 identityManager = identityManager,
-                seenMessageStore = seenMessageStore,
                 debugSettingsManager = debugSettingsManager,
                 powerManager = powerManager,
                 meshAccess = meshAccess,
@@ -371,7 +371,6 @@ class ChatViewModel @Inject constructor(
     val isConnected: StateFlow<Boolean> = state.isConnected
     val privateChats: StateFlow<Map<String, List<BitchatMessage>>> = state.privateChats
     val selectedPrivateChatPeer: StateFlow<String?> = state.selectedPrivateChatPeer
-    val unreadPrivateMessages: StateFlow<Set<String>> = state.unreadPrivateMessages
     internal val conversationStoreState = AppStateStore.conversationStoreState
     internal val conversations: StateFlow<List<ConversationSummary>> = conversationDirectory.conversations
     val groups: StateFlow<List<BitchatGroup>> = groupChatSession.groups
@@ -383,7 +382,6 @@ class ChatViewModel @Inject constructor(
     val showPasswordPrompt: StateFlow<Boolean> = state.showPasswordPrompt
     val passwordPromptChannel: StateFlow<String?> = state.passwordPromptChannel
     val hasUnreadChannels = state.hasUnreadChannels
-    val hasUnreadPrivateMessages = state.hasUnreadPrivateMessages
     val favoritePeers: StateFlow<Set<String>> = state.favoritePeers
     val peerFavoritedUs: StateFlow<Set<String>> = state.peerFavoritedUs
     val peerSessionStates: StateFlow<Map<String, String>> = state.peerSessionStates
@@ -702,6 +700,9 @@ class ChatViewModel @Inject constructor(
     fun endPrivateChat() = privateChatSession.end()
 
     fun endPrivateChatIfShowing(peerID: String) = privateChatSession.end(expectedConversationID = peerID)
+
+    fun setVisiblePrivateChat(peerID: String?, owner: Any) =
+        privateChatSession.setVisibleConversation(peerID, owner)
 
     internal val deletionNotice: StateFlow<ConversationDeletionNotice?> =
         conversationDirectory.deletionNotice
